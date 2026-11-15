@@ -14,8 +14,8 @@
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #1e1b4b; }
-    iframe { width: 100vw; height: 100vh; border: none; display: block; }
+    html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background-color: #1e1b4b; }
+    iframe { width: 100vw; height: 100vh; height: 100dvh; border: none; display: block; }
     #loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: #ffffff; font-family: sans-serif; font-size: 14px; }
   </style>
 </head>
@@ -26,27 +26,29 @@
     <div style="color: #cbd5e1;">શાળા ડેટા લોડ થઈ રહ્યો છે...</div>
   </div>
 
-  <iframe id="app-frame" style="display:none;" allow="clipboard-read; clipboard-write"></iframe>
+  <iframe id="app-frame" style="display:none;" allow="clipboard-read; clipboard-write; web-share"></iframe>
 
   <script>
-    // 🌟 અહીં તમારી Google Apps Script ની મૂળ /exec URL પેસ્ટ કરવી
+    // Google Apps Script ની /exec URL
     const SCRIPT_BASE_URL = "https://script.google.com/macros/s/AKfycbwgAkdZci5Zhx7fYwjrG4XpFLNzjZ2sua7ln5JruaMWPBj9Qmw8kVmNtvLRcYU_KrTXIA/exec";
 
-    // URL માંથી શાળાનો કોડ મેળવવો
+    // URL માંથી શાળાનો DISE કોડ મેળવવો (?dise= અથવા જૂની લિંક માટે ?school=)
     const urlParams = new URLSearchParams(window.location.search);
-    let school = urlParams.get('school');
+    let diseCode = (urlParams.get('dise') || urlParams.get('school') || '').trim();
 
-    // જો સીધી એપ આઈકનથી ખોલે અને URL માં કોડ ન હોય, તો ફોનમાં સેવ કરેલો કોડ લેવો
-    if (!school) {
-      school = localStorage.getItem('SAVED_SCHOOL_CODE') || '24070607601';
+    // જો મોબાઈલ હોમ-સ્ક્રીન એપ આઈકનથી સીધી ખોલે અને URL માં કોડ ન હોય, તો ફોનમાં સેવ કરેલો કોડ લેવો
+    if (diseCode) {
+      localStorage.setItem('SAVED_SCHOOL_DISE', diseCode);
     } else {
-      localStorage.setItem('SAVED_SCHOOL_CODE', school);
+      diseCode = localStorage.getItem('SAVED_SCHOOL_DISE') || '';
     }
 
     const frame = document.getElementById('app-frame');
     const loading = document.getElementById('loading-box');
 
-    frame.src = SCRIPT_BASE_URL + "?school=" + encodeURIComponent(school);
+    frame.src = diseCode
+      ? SCRIPT_BASE_URL + "?dise=" + encodeURIComponent(diseCode)
+      : SCRIPT_BASE_URL;
 
     frame.onload = function() {
       loading.style.display = 'none';
