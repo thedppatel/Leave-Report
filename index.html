@@ -1,32 +1,3 @@
-================================================================================
-ઝાણું પ્રાથમિક શાળા - રજા વ્યવસ્થાપન પોર્ટલ (Firebase Realtime Database Version)
-================================================================================
-સમાવિષ્ટ સુવિધાઓ:
-1. Smart Accounting ની જેમ Firebase Realtime Database (leave-report-6d4a5) પર આધારિત.
-2. રજા રિપોર્ટના સંદર્ભમાં કસ્ટમ SVG એપ આઈકોન (Browser Tab + Mobile Home Screen PWA Icon).
-3. A4 પેજમાં 2 કે 3 સ્લિપ પ્રિન્ટ / WhatsApp શેર કરતી વખતે લેટેસ્ટ રજા રિપોર્ટ સૌથી ઉપર આવશે.
-4. "મારી ભોગવેલ રજાઓ" અને "રજા રિપોર્ટ સ્લિપ" મોડલમાં પણ લેટેસ્ટ એન્ટ્રી સૌથી ઉપર.
-5. શિક્ષક પસંદ કરતાં જ તેમનો હોદ્દો, સંબોધન અને શાળા આપમેળે ભરાઈ જશે.
-6. લાઈવ ક્વોટા વેલિડેશન (CL=12, RH=2, BLO/વસ્તી ગણતરી ખાસ ફાળવણી) અને સબમિટ બ્લોક.
-7. સુપર એડમિન કંટ્રોલ પેનલ (લિંક કોપી, WhatsApp શેર, સ્થિતિ બદલવી) + આચાર્ય ડેશબોર્ડ + રજા એડિટ/ડિલીટ + સુરક્ષિત JSON બેકઅપ/રિસ્ટોર.
-
-================================================================================
-પગલું ૧: Firebase Realtime Database Rules (આ મુજબ સેટ કરીને Publish કરો)
-================================================================================
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-
-(નોંધ: જો તમારો Realtime Database URL 'asia-southeast1' કે અન્ય રીજનમાં હોય, તો નીચેના
-firebaseConfig માં databaseURL ની લાઈન તમારા Firebase Console મુજબ ચકાસી લેવી.)
-
-================================================================================
-પગલું ૨: નીચેનો સંપૂર્ણ HTML કોડ કોપી કરી GitHub પર index.html તરીકે સેવ કરો
-================================================================================
-
 <!DOCTYPE html>
 <html lang="gu">
 <head>
@@ -37,26 +8,21 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="રજા રિપોર્ટ">
   <title>શાળા રજા વ્યવસ્થાપન અને પત્રક પોર્ટલ</title>
-
   <!-- રજા રિપોર્ટ માટે આકર્ષક કસ્ટમ એપ આઈકોન -->
-  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='28' width='64' height='74' rx='10' fill='%23ffffff'/%3E%3Crect x='24' y='28' width='64' height='20' rx='10' fill='%23f59e0b'/%3E%3Crect x='24' y='40' width='64' height='8' fill='%23f59e0b'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='26' r='5' fill='%23fef3c7'/%3E%3Crect x='34' y='58' width='36' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='70' width='44' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='82' width='28' height='6' rx='3' fill='%23cbd5e1'/%3E%3Ccircle cx='88' cy='88' r='22' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M78 88l7 7 14-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='28' width='64' height='74' rx='10' fill='%23ffffff'/%3E%3Crect x='24' y='28' width='64' height='20' rx='10' fill='%23f59e0b'/%3E%3Crect x='24' y='40' width='64' height='8' fill='%23f59e0b'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='26' r='5' fill='%23fef3c7'/%3E%3Crect x='34' y='58' width='36' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='70' width='44' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='82' width='28' height='6' rx='3' fill='%23cbd5e1'/%3E%3Ccircle cx='88' cy='88' r='22' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M78 88l7 7 14-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
   <link id="dynamicManifest" rel="manifest" href="">
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  
   <!-- Firebase Compat SDKs (Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  
-  <style>
+<style>
     body, input, select, button, textarea, table, th, td, div, span, p, h1, h2, h3, h4 {
       font-family: 'Hind Vadodara', sans-serif;
     }
@@ -102,13 +68,11 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       .slip-text-sm { font-size: 9.5pt !important; line-height: 1.35 !important; font-family: 'Hind Vadodara', sans-serif !important; }
       .slip-text-body { font-size: 10pt !important; line-height: 1.45 !important; font-family: 'Hind Vadodara', sans-serif !important; }
     }
-  </style>
   <style id="dynamicPrintEngineStyle"></style>
 </head>
 <body class="text-slate-800 antialiased bg-[#eef4f6] min-h-screen">
-
   <!-- ૦. ઈમેલ વેરિફિકેશન સ્ક્રીન -->
-  <div id="emailVerificationGate" class="fixed inset-0 bg-gradient-to-br from-teal-900 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 no-print">
+<div id="emailVerificationGate" class="fixed inset-0 bg-gradient-to-br from-teal-900 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 no-print">
     <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-teal-100 space-y-5">
       <div class="text-center space-y-2">
         <div class="w-16 h-16 bg-gradient-to-br from-teal-500 via-cyan-600 to-indigo-700 rounded-2xl flex items-center justify-center mx-auto shadow-md p-2.5">
@@ -131,7 +95,6 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
           પોર્ટલ ખોલવા માટે તમારું રજિસ્ટર Gmail એકાઉન્ટ વેરિફાઈ કરો
         </p>
       </div>
-
       <form onsubmit="handleVerifyEmailSubmit(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">તમારો Gmail આઈડી દાખલ કરો:</label>
@@ -144,10 +107,9 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
         </button>
       </form>
     </div>
-  </div>
-
+</div>
   <!-- ૦-B. સબસ્ક્રિપ્શન એક્સપાયર / સ્થગિત સ્ક્રીન -->
-  <div id="subscriptionBlockedGate" class="fixed inset-0 bg-gradient-to-br from-rose-950 via-slate-900 to-slate-950 z-50 hidden flex items-center justify-center p-4 no-print">
+<div id="subscriptionBlockedGate" class="fixed inset-0 bg-gradient-to-br from-rose-950 via-slate-900 to-slate-950 z-50 hidden flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-rose-200 text-center space-y-4">
       <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-3xl mx-auto">⏳</div>
       <h2 id="blockedSchoolTitle" class="text-xl font-bold text-slate-900">સબસ્ક્રિપ્શન સમાપ્ત</h2>
@@ -161,10 +123,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </button>
     </div>
   </div>
-
   <!-- મુખ્ય એપ્લિકેશન -->
-  <div id="appMainWrapper" class="hidden">
-
+<div id="appMainWrapper" class="hidden">
     <!-- ૧. ટોપ ગ્રેડિયન્ટ હેડર -->
     <header class="bg-gradient-to-r from-teal-700 via-cyan-800 to-indigo-800 text-white shadow-lg no-print pt-4 pb-6 px-4 sm:px-6 rounded-b-3xl">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -560,13 +520,11 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
         </section>
       </div>
     </main>
-  </div>
-
+</div>
   <!-- સ્લિપ પ્રિન્ટ કન્ટેનર -->
-  <div id="slipsPrintContainer" class="slips-print-view hidden"></div>
-
+<div id="slipsPrintContainer" class="slips-print-view hidden"></div>
   <!-- S1. સુપર એડમિન: નવી શાળા ઉમેરો / એડિટ મોડલ -->
-  <div id="superAdminSchoolModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="superAdminSchoolModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-indigo-200">
       <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
         <div class="flex items-center gap-2"><span class="text-indigo-700 text-xl">🏫</span><h3 id="saSchoolModalTitle" class="text-base sm:text-lg font-bold text-indigo-950">નવી શાળા ઉમેરો</h3></div>
@@ -592,9 +550,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </form>
     </div>
   </div>
-
   <!-- S2. સુપર એડમિન: એક્સપાયરી તારીખ મેનેજર -->
-  <div id="superAdminExpiryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="superAdminExpiryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
       <div class="p-4 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-bold text-amber-950">📅 એક્સપાયરી તારીખ મેનેજર</h3>
@@ -606,9 +563,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- S3. JSON બેકઅપ અને રિસ્ટોર મોડલ -->
-  <div id="backupRestoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="backupRestoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-sky-200">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-bold text-slate-900">☁️ JSON બેકઅપ અને રિસ્ટોર</h3>
@@ -631,9 +587,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- S4. આચાર્ય: રજા રિપોર્ટ એડિટ / ડિલીટ મેનેજર મોડલ -->
-  <div id="manageReportsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="manageReportsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
       <div class="p-4 border-b border-amber-100 bg-amber-50/80 flex items-center justify-between">
         <div>
@@ -667,9 +622,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- S5. આચાર્ય: સિંગલ રજા રિપોર્ટ એડિટ ફોર્મ મોડલ -->
-  <div id="editLeaveReportModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="editLeaveReportModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-indigo-200">
       <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-bold text-indigo-950">✏️ રજા રિપોર્ટમાં સુધારો (Edit) કરો</h3>
@@ -697,9 +651,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </form>
     </div>
   </div>
-
   <!-- ૧-૪. ફિલ્ટર મોડલ્સ -->
-  <div id="teacherFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+<div id="teacherFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base sm:text-lg font-bold text-orange-900">👨‍🏫 શિક્ષકો પસંદ કરો</h3><button onclick="closeFilterModal('teacherFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
       <div class="px-4 pt-3 pb-1"><input type="text" oninput="filterCardsInModal(this.value, 'teacherCheckboxList')" placeholder="શિક્ષકનું નામ શોધો..." class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm"></div>
@@ -710,8 +663,7 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('teacherFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
     </div>
   </div>
-
-  <div id="leaveTypeFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+<div id="leaveTypeFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">📋 રજાનો પ્રકાર પસંદ કરો</h3><button onclick="closeFilterModal('leaveTypeFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
       <div class="p-4 modal-scroll flex-1 space-y-3">
@@ -721,8 +673,7 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('leaveTypeFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
     </div>
   </div>
-
-  <div id="monthFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+<div id="monthFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">🌙 માસ પસંદ કરો</h3><button onclick="closeFilterModal('monthFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
       <div class="p-4 modal-scroll flex-1 space-y-3">
@@ -732,8 +683,7 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('monthFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
     </div>
   </div>
-
-  <div id="yearFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+<div id="yearFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
     <div class="bg-white rounded-3xl max-w-sm w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">🗓️ વર્ષ પસંદ કરો</h3><button onclick="closeFilterModal('yearFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
       <div class="p-4 modal-scroll flex-1 space-y-3">
@@ -743,9 +693,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('yearFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
     </div>
   </div>
-
   <!-- ૫. રજા રિપોર્ટ સ્લિપ સિલેક્શન મોડલ -->
-  <div id="slipSelectionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="slipSelectionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 sm:p-5 border-b border-orange-100 flex items-center justify-between">
         <div>
@@ -781,9 +730,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- ૬. તમામ વિગત (XLSX) મોડલ -->
-  <div id="allDetailsExportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="allDetailsExportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <h3 class="text-base font-bold text-indigo-950">📑 તમામ શિક્ષકોની વિગતવાર એક્સેલ (XLSX) ડાઉનલોડ</h3>
@@ -817,9 +765,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- ૭. સિંગલ શિક્ષક વિગત મોડલ -->
-  <div id="teacherModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="teacherModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div id="teacherModalCaptureArea" class="bg-white p-4 overflow-y-auto flex-1">
         <div class="p-3 mb-3 bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl flex items-center justify-between">
@@ -849,9 +796,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
     </div>
   </div>
-
   <!-- ૮. શાળા એડમિન માસ્ટર સેટિંગ્સ મોડલ -->
-  <div id="adminMasterSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+<div id="adminMasterSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
     <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
         <div>
@@ -888,7 +834,6 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
             </table>
           </div>
         </div>
-
         <div id="settingsSubViewLeaveRules" class="hidden space-y-3">
           <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900">
             💡 <strong>માર્ગદર્શન:</strong> <strong>Global</strong> પસંદ કરશો તો જ વાર્ષિક મર્યાદાનું બોક્સ ચાલુ થશે (જેમ કે CL=12, RH=2). <strong>Individual</strong> માં BLO/વસ્તી ગણતરી જેવી ખાસ ફાળવણી લાગુ પડશે.
@@ -934,12 +879,11 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       </div>
       <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex justify-end"><button onclick="closeAdminMasterSettingsModal()" class="px-5 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">બંધ કરો</button></div>
     </div>
-  </div>
-
+</div>
   <!-- ================================================================== -->
   <!-- FIREBASE REALTIME DATABASE CONFIGURATION & COMPLETE ENGINE         -->
   <!-- ================================================================== -->
-  <script>
+<script>
     // 1. Dynamic App Icon & PWA Manifest Generator
     (function setupCustomLeaveAppIcons() {
       try {
@@ -1020,7 +964,7 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       } catch (e) {}
     })();
 
-    // 2. Your Firebase Project Configuration (Realtime Database)
+    // 2. Your Firebase Project Configuration (Realtime Database - asia-southeast1)
     const firebaseConfig = {
       apiKey: "AIzaSyDAyj6IgceC7tcMMzOjEzhQLino6i2izM8",
       authDomain: "leave-report-6d4a5.firebaseapp.com",
@@ -1085,6 +1029,28 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       { id: "09", name: "09 - સપ્ટેમ્બર" }, { id: "10", name: "10 - ઓક્ટોબર" },
       { id: "11", name: "11 - નવેમ્બર" }, { id: "12", name: "12 - ડિસેમ્બર" }
     ];
+
+    // Firebase Realtime Database Key માં ટપકું (.) માન્ય ન હોવાથી સુરક્ષિત કન્વર્ઝન
+    function encodeRtdbKey(key) {
+      return (key || '').toString().replace(/\./g, '__DOT__').replace(/[#$[\]\/]/g, '_');
+    }
+    function decodeRtdbKey(key) {
+      return (key || '').toString().replace(/__DOT__/g, '.');
+    }
+    function encodeObjectKeysForRtdb(obj) {
+      const out = {};
+      Object.keys(obj || {}).forEach(k => {
+        out[encodeRtdbKey(k)] = obj[k];
+      });
+      return out;
+    }
+    function decodeObjectKeysFromRtdb(obj) {
+      const out = {};
+      Object.keys(obj || {}).forEach(k => {
+        out[decodeRtdbKey(k)] = obj[k];
+      });
+      return out;
+    }
 
     function buildSchoolLink(dise) {
       const base = GITHUB_PORTAL_BASE_URL.replace(/\/+$/, '');
@@ -1213,38 +1179,15 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       return Object.values(obj);
     }
 
-    // Firebase Realtime Database Key માં ટપકું (.) માન્ય ન હોવાથી સુરક્ષિત કન્વર્ઝન
-    function encodeRtdbKey(key) {
-      return (key || '').toString().replace(/\./g, '__DOT__').replace(/[#$[\]\/]/g, '_');
-    }
-    function decodeRtdbKey(key) {
-      return (key || '').toString().replace(/__DOT__/g, '.');
-    }
-    function encodeLeaveRulesForRtdb(rulesObj) {
-      const out = {};
-      Object.keys(rulesObj || {}).forEach(k => {
-        out[encodeRtdbKey(k)] = rulesObj[k];
-      });
-      return out;
-    }
-    function decodeLeaveRulesFromRtdb(rulesObj) {
-      const out = {};
-      Object.keys(rulesObj || {}).forEach(k => {
-        out[decodeRtdbKey(k)] = rulesObj[k];
-      });
-      return out;
-    }
-
-    // Realtime Database માંથી શાળાનો સંપૂર્ણ ડેટાબેઝ મેળવવો
     async function getOrInitSchoolDbRtdb(dise, schoolMeta) {
       const ref = rtdb.ref(`school_dbs/${dise}`);
       const snap = await ref.once('value');
       if (snap.exists()) {
         const data = snap.val() || {};
-        if (!Array.isArray(data.designations)) data.designations = DEFAULT_DESIGNATIONS.slice();
-        if (!Array.isArray(data.leaveTypes)) data.leaveTypes = DEFAULT_LEAVE_TYPES.slice();
-        data.leaveRules = data.leaveRules ? decodeLeaveRulesFromRtdb(data.leaveRules) : buildDefaultLeaveRules(data.leaveTypes);
-        if (!data.teacherProfiles) data.teacherProfiles = {};
+        if (!Array.isArray(data.designations)) data.designations = data.designations ? Object.values(data.designations) : DEFAULT_DESIGNATIONS.slice();
+        if (!Array.isArray(data.leaveTypes)) data.leaveTypes = data.leaveTypes ? Object.values(data.leaveTypes) : DEFAULT_LEAVE_TYPES.slice();
+        data.leaveRules = data.leaveRules ? decodeObjectKeysFromRtdb(data.leaveRules) : buildDefaultLeaveRules(data.leaveTypes);
+        data.teacherProfiles = data.teacherProfiles ? decodeObjectKeysFromRtdb(data.teacherProfiles) : {};
         if (!Array.isArray(data.individualQuotas)) data.individualQuotas = data.individualQuotas ? Object.values(data.individualQuotas) : [];
         if (!Array.isArray(data.records)) data.records = data.records ? Object.values(data.records) : [];
         return data;
@@ -1265,7 +1208,8 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
 
     async function saveSchoolDbRtdb(dise, dbObj) {
       const cleanCopy = JSON.parse(JSON.stringify(dbObj));
-      cleanCopy.leaveRules = encodeLeaveRulesForRtdb(dbObj.leaveRules || {});
+      cleanCopy.leaveRules = encodeObjectKeysForRtdb(dbObj.leaveRules || {});
+      cleanCopy.teacherProfiles = encodeObjectKeysForRtdb(dbObj.teacherProfiles || {});
       await rtdb.ref(`school_dbs/${dise}`).set(cleanCopy);
     }
 
@@ -2452,6 +2396,5 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
-  </script>
 </body>
 </html>
