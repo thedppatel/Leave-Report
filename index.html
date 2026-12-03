@@ -1,64 +1,2431 @@
+================================================================================
+ઝાણું પ્રાથમિક શાળા - રજા વ્યવસ્થાપન પોર્ટલ (Firebase Realtime Database Version)
+================================================================================
+સમાવિષ્ટ સુવિધાઓ:
+1. Smart Accounting ની જેમ Firebase Realtime Database (leave-report-6d4a5) પર આધારિત.
+2. રજા રિપોર્ટના સંદર્ભમાં કસ્ટમ SVG એપ આઈકોન (Browser Tab + Mobile Home Screen PWA Icon).
+3. A4 પેજમાં 2 કે 3 સ્લિપ પ્રિન્ટ / WhatsApp શેર કરતી વખતે લેટેસ્ટ રજા રિપોર્ટ સૌથી ઉપર આવશે.
+4. "મારી ભોગવેલ રજાઓ" અને "રજા રિપોર્ટ સ્લિપ" મોડલમાં પણ લેટેસ્ટ એન્ટ્રી સૌથી ઉપર.
+5. શિક્ષક પસંદ કરતાં જ તેમનો હોદ્દો, સંબોધન અને શાળા આપમેળે ભરાઈ જશે.
+6. લાઈવ ક્વોટા વેલિડેશન (CL=12, RH=2, BLO/વસ્તી ગણતરી ખાસ ફાળવણી) અને સબમિટ બ્લોક.
+7. સુપર એડમિન કંટ્રોલ પેનલ (લિંક કોપી, WhatsApp શેર, સ્થિતિ બદલવી) + આચાર્ય ડેશબોર્ડ + રજા એડિટ/ડિલીટ + સુરક્ષિત JSON બેકઅપ/રિસ્ટોર.
+
+================================================================================
+પગલું ૧: Firebase Realtime Database Rules (આ મુજબ સેટ કરીને Publish કરો)
+================================================================================
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+
+(નોંધ: જો તમારો Realtime Database URL 'asia-southeast1' કે અન્ય રીજનમાં હોય, તો નીચેના
+firebaseConfig માં databaseURL ની લાઈન તમારા Firebase Console મુજબ ચકાસી લેવી.)
+
+================================================================================
+પગલું ૨: નીચેનો સંપૂર્ણ HTML કોડ કોપી કરી GitHub પર index.html તરીકે સેવ કરો
+================================================================================
+
 <!DOCTYPE html>
 <html lang="gu">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>રજા રિપોર્ટ</title>
-  
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e1b4b">
-  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2800/2800209.png">
+  <meta name="apple-mobile-web-app-title" content="રજા રિપોર્ટ">
+  <title>શાળા રજા વ્યવસ્થાપન અને પત્રક પોર્ટલ</title>
 
+  <!-- રજા રિપોર્ટ માટે આકર્ષક કસ્ટમ એપ આઈકોન -->
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='28' width='64' height='74' rx='10' fill='%23ffffff'/%3E%3Crect x='24' y='28' width='64' height='20' rx='10' fill='%23f59e0b'/%3E%3Crect x='24' y='40' width='64' height='8' fill='%23f59e0b'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='26' r='5' fill='%23fef3c7'/%3E%3Crect x='34' y='58' width='36' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='70' width='44' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='82' width='28' height='6' rx='3' fill='%23cbd5e1'/%3E%3Ccircle cx='88' cy='88' r='22' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M78 88l7 7 14-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
+  <link id="dynamicManifest" rel="manifest" href="">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  
+  <!-- Firebase Compat SDKs (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background-color: #1e1b4b; }
-    iframe { width: 100vw; height: 100vh; height: 100dvh; border: none; display: block; }
-    #loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: #ffffff; font-family: sans-serif; font-size: 14px; }
-  </style>
-</head>
-<body>
+    body, input, select, button, textarea, table, th, td, div, span, p, h1, h2, h3, h4 {
+      font-family: 'Hind Vadodara', sans-serif;
+    }
+    .num-font, .roboto-font { font-family: 'Roboto', sans-serif !important; }
+    .modal-scroll { max-height: calc(85vh - 220px); overflow-y: auto; scrollbar-width: thin; }
+    .modal-scroll::-webkit-scrollbar { width: 5px; }
+    .modal-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+    .sticky-teacher-col { position: sticky; left: 0; z-index: 10; }
+    #matrixTable { border: 2.5px solid #000000 !important; border-collapse: collapse !important; }
+    #matrixTable th, #matrixTable td { border: 1px solid #000000 !important; }
 
-  <div id="loading-box">
-    <div style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">રજા રિપોર્ટ</div>
-    <div style="color: #cbd5e1;">શાળા ડેટા લોડ થઈ રહ્યો છે...</div>
+    @media print {
+      html, body {
+        background-color: white !important; padding: 0 !important; margin: 0 !important;
+        height: auto !important; min-height: auto !important; color: black !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+        font-family: 'Hind Vadodara', sans-serif !important;
+      }
+      .no-print { display: none !important; }
+      body.printing-slips .main-dashboard-view { display: none !important; }
+      body.printing-summary .slips-print-view { display: none !important; }
+      body.printing-summary { overflow: hidden !important; }
+      body.printing-summary .main-dashboard-view { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      body.printing-summary section { padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; background: transparent !important; }
+      body.printing-summary div { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+
+      .a4-print-page {
+        width: 100% !important; height: 282mm !important; max-height: 282mm !important;
+        page-break-after: always !important; page-break-inside: avoid !important;
+        display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+        box-sizing: border-box !important; margin: 0 auto !important; padding: 0 !important;
+      }
+      .leave-slip-box {
+        width: 100% !important; height: 89mm !important; max-height: 89mm !important;
+        border: 1.5px solid #000 !important; padding: 6mm 8mm 4mm 8mm !important;
+        box-sizing: border-box !important; display: flex !important; flex-direction: column !important;
+        justify-content: space-between !important; background-color: white !important;
+        page-break-inside: avoid !important; overflow: hidden !important;
+        font-family: 'Hind Vadodara', sans-serif !important;
+      }
+      .slip-placeholder { width: 100% !important; height: 89mm !important; max-height: 89mm !important; visibility: hidden !important; }
+      .slip-title { font-size: 13.5pt !important; font-weight: bold !important; text-decoration: underline !important; text-align: center !important; font-family: 'Hind Vadodara', sans-serif !important; }
+      .slip-text-sm { font-size: 9.5pt !important; line-height: 1.35 !important; font-family: 'Hind Vadodara', sans-serif !important; }
+      .slip-text-body { font-size: 10pt !important; line-height: 1.45 !important; font-family: 'Hind Vadodara', sans-serif !important; }
+    }
+  </style>
+  <style id="dynamicPrintEngineStyle"></style>
+</head>
+<body class="text-slate-800 antialiased bg-[#eef4f6] min-h-screen">
+
+  <!-- ૦. ઈમેલ વેરિફિકેશન સ્ક્રીન -->
+  <div id="emailVerificationGate" class="fixed inset-0 bg-gradient-to-br from-teal-900 via-slate-900 to-indigo-950 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-teal-100 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 bg-gradient-to-br from-teal-500 via-cyan-600 to-indigo-700 rounded-2xl flex items-center justify-center mx-auto shadow-md p-2.5">
+          <svg viewBox="0 0 128 128" class="w-full h-full">
+            <rect x="20" y="22" width="68" height="80" rx="12" fill="#ffffff"/>
+            <rect x="20" y="22" width="68" height="22" rx="12" fill="#f59e0b"/>
+            <rect x="20" y="34" width="68" height="10" fill="#f59e0b"/>
+            <circle cx="38" cy="20" r="5" fill="#fef3c7"/>
+            <circle cx="70" cy="20" r="5" fill="#fef3c7"/>
+            <rect x="32" y="54" width="36" height="6" rx="3" fill="#cbd5e1"/>
+            <rect x="32" y="68" width="44" height="6" rx="3" fill="#cbd5e1"/>
+            <rect x="32" y="82" width="28" height="6" rx="3" fill="#cbd5e1"/>
+            <circle cx="90" cy="90" r="24" fill="#10b981" stroke="#ffffff" stroke-width="4"/>
+            <path d="M79 90l8 8 15-15" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">શાળા રજા વ્યવસ્થાપન પોર્ટલ</h2>
+        <div id="gateDiseBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold roboto-font"></div>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium">
+          પોર્ટલ ખોલવા માટે તમારું રજિસ્ટર Gmail એકાઉન્ટ વેરિફાઈ કરો
+        </p>
+      </div>
+
+      <form onsubmit="handleVerifyEmailSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">તમારો Gmail આઈડી દાખલ કરો:</label>
+          <input type="email" id="verifyEmailInput" required placeholder="example@gmail.com" autocomplete="email" class="w-full h-12 border-2 border-slate-200 focus:border-teal-600 rounded-2xl px-4 text-sm font-semibold roboto-font text-slate-800 outline-none transition bg-slate-50/50 focus:bg-white">
+        </div>
+        <div id="verifyErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+        <button type="submit" id="btnVerifyEmail" class="w-full h-12 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-800 text-white font-bold text-sm sm:text-base rounded-2xl shadow-lg transition active:scale-98 flex items-center justify-center gap-2">
+          <span>✅</span>
+          <span>વેરિફાઈ કરો અને આગળ વધો</span>
+        </button>
+      </form>
+    </div>
   </div>
 
-  <iframe id="app-frame" style="display:none;" allow="clipboard-read; clipboard-write; web-share"></iframe>
+  <!-- ૦-B. સબસ્ક્રિપ્શન એક્સપાયર / સ્થગિત સ્ક્રીન -->
+  <div id="subscriptionBlockedGate" class="fixed inset-0 bg-gradient-to-br from-rose-950 via-slate-900 to-slate-950 z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-rose-200 text-center space-y-4">
+      <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-3xl mx-auto">⏳</div>
+      <h2 id="blockedSchoolTitle" class="text-xl font-bold text-slate-900">સબસ્ક્રિપ્શન સમાપ્ત</h2>
+      <p id="blockedSchoolMessage" class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed"></p>
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 space-y-1">
+        <div>DISE કોડ: <span id="blockedDiseText" class="font-bold roboto-font"></span></div>
+        <div>એક્સપાયરી તારીખ: <span id="blockedExpiryText" class="font-bold text-rose-700 roboto-font"></span></div>
+      </div>
+      <button onclick="logoutAndSwitchEmail()" class="w-full h-11 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-2xl transition">
+        🔄 અન્ય એકાઉન્ટથી લોગિન કરો
+      </button>
+    </div>
+  </div>
 
+  <!-- મુખ્ય એપ્લિકેશન -->
+  <div id="appMainWrapper" class="hidden">
+
+    <!-- ૧. ટોપ ગ્રેડિયન્ટ હેડર -->
+    <header class="bg-gradient-to-r from-teal-700 via-cyan-800 to-indigo-800 text-white shadow-lg no-print pt-4 pb-6 px-4 sm:px-6 rounded-b-3xl">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center p-1.5 shadow-inner border border-white/20">
+            <svg viewBox="0 0 128 128" class="w-full h-full">
+              <rect x="20" y="22" width="68" height="80" rx="12" fill="#ffffff"/>
+              <rect x="20" y="22" width="68" height="22" rx="12" fill="#f59e0b"/>
+              <rect x="20" y="34" width="68" height="10" fill="#f59e0b"/>
+              <rect x="32" y="54" width="36" height="6" rx="3" fill="#cbd5e1"/>
+              <rect x="32" y="68" width="44" height="6" rx="3" fill="#cbd5e1"/>
+              <circle cx="90" cy="90" r="24" fill="#10b981" stroke="#ffffff" stroke-width="4"/>
+              <path d="M79 90l8 8 15-15" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="headerSchoolTitle" class="text-lg sm:text-2xl font-bold tracking-tight text-white drop-shadow-xs">શાળા રજા વ્યવસ્થાપન</h1>
+              <span id="headerDiseBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold roboto-font"></span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-[10px] font-bold roboto-font">⚡ Realtime Live</span>
+            </div>
+            <p class="text-xs sm:text-sm text-teal-100/90 font-medium mt-0.5" id="activeFilterDesc">ડેટા લોડ થઈ રહ્યો છે...</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+          <span id="loggedInUserBadge" class="px-3 py-1.5 rounded-xl bg-white/15 text-white border border-white/20 text-xs font-semibold truncate max-w-[200px]"></span>
+          <button onclick="logoutAndSwitchEmail()" class="h-9 px-3 flex items-center gap-1 rounded-xl bg-rose-500/85 hover:bg-rose-600 text-white border border-white/20 text-xs font-bold transition active:scale-95">
+            <span>🔄</span><span>ઈમેલ બદલો</span>
+          </button>
+          <button onclick="loadData(false)" class="h-9 w-9 flex justify-center items-center rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition active:scale-95" title="રીફ્રેશ">↻</button>
+        </div>
+      </div>
+
+      <div id="mainTabBar" class="max-w-7xl mx-auto mt-4 flex flex-wrap gap-2">
+        <button id="tabBtnSuperAdmin" onclick="switchMainTab('superadmin')" class="hidden px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2">
+          <span>🛡️</span><span>એડમિન કંટ્રોલ પેનલ</span>
+        </button>
+        <button id="tabBtnAdmin" onclick="switchMainTab('admin')" class="hidden px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-sm transition flex items-center gap-2">
+          <span>📊</span><span>શાળા ડેશબોર્ડ (આચાર્ય)</span>
+        </button>
+        <button id="tabBtnTeacher" onclick="switchMainTab('teacher')" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-2">
+          <span>📝</span><span>રજા રિપોર્ટ ભરો & મારી રજાઓ</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 -mt-3 space-y-5 print-container main-dashboard-view pb-12">
+
+      <!-- ટેબ S: સુપર એડમિન કંટ્રોલ પેનલ -->
+      <div id="superAdminPortalView" class="hidden space-y-4 no-print">
+        <section class="bg-white rounded-3xl shadow-md border border-indigo-100 p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button type="button" onclick="openSuperAdminSchoolModal(null)" class="h-12 px-4 bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+              <span>🏫</span><span>નવી શાળા ઉમેરો</span>
+            </button>
+            <button type="button" onclick="openSuperAdminExpiryModal()" class="h-12 px-4 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
+              <span>📅</span><span>એક્સપાયરી તારીખ મેનેજર</span>
+            </button>
+          </div>
+
+          <div class="pt-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span>📋</span><span id="masterSchoolsCountTitle">શાળાઓ રજિસ્ટર (0 શાળાઓ)</span>
+              </h2>
+              <span class="text-xs text-slate-500 font-medium">દરેક શાળાના DISE કોડ મુજબ અલગ GitHub વેબ એપ લિંક જનરેટ થાય છે</span>
+            </div>
+            <div class="relative max-w-md">
+              <input type="text" id="superAdminSchoolSearch" oninput="renderMasterSchoolsTable()" placeholder="શાળા, DISE કોડ, આચાર્ય ઈમેલ કે તાલુકો શોધો..." class="w-full h-11 border border-slate-300 rounded-xl pl-9 pr-3 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+              <span class="absolute left-3 top-3 text-slate-400 text-sm">🔍</span>
+            </div>
+          </div>
+
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto shadow-2xs">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-indigo-950 text-white font-bold text-center whitespace-nowrap">
+                  <th class="p-3">ક્રમ</th><th class="p-3">DISE કોડ</th><th class="p-3 text-left">શાળાનું નામ</th><th class="p-3 text-left">એડમિન Gmail</th><th class="p-3">સી.આર.સી.</th><th class="p-3">તાલુકો</th><th class="p-3">જિલ્લો</th><th class="p-3">મોબાઈલ</th><th class="p-3">સ્થિતિ</th><th class="p-3">એક્સપાયરી</th><th class="p-3">એક્શન્સ (Action)</th>
+                </tr>
+              </thead>
+              <tbody id="masterSchoolsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ટેબ A: રજા રિપોર્ટ ફોર્મ & મારી રજાઓ -->
+      <div id="teacherPortalView" class="hidden space-y-5 no-print">
+        <section class="bg-white rounded-3xl shadow-md border border-teal-100/90 overflow-hidden">
+          <div class="bg-gradient-to-r from-teal-50 via-emerald-50/70 to-sky-50 px-5 py-4 border-b border-teal-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-xs">✍️</div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-teal-950">નવો રજા રિપોર્ટ સબમિટ કરો</h2>
+                <p class="text-xs text-teal-700/80 font-medium">રજા પસંદ કરતાં જ બાકી રજાનો લાઈવ હિસાબ નીચે દેખાશે</p>
+              </div>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/90 text-teal-800 text-xs font-bold rounded-full border border-teal-200/80 shadow-2xs">
+              <span>📧 ભરનાર:</span><span id="teacherFormEmailLabel" class="roboto-font text-teal-950"></span>
+            </div>
+          </div>
+
+          <form id="leaveEntryForm" onsubmit="handleLeaveFormSubmit(event)" class="p-4 sm:p-6 space-y-5">
+            <div class="bg-sky-50/45 border border-sky-200/70 rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-900 border-b border-sky-200/60 pb-2">
+                <span>👨‍🏫</span><span>૧. શિક્ષક અને શાળાની પ્રાથમિક વિગત</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">શિક્ષકશ્રીનું નામ (જેમની રજા છે) <span class="text-rose-500">*</span></label>
+                  <select id="formTeacherName" onchange="onFormTeacherChange()" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                    <option value="">-- શિક્ષકશ્રીનું નામ પસંદ કરો --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">હોદ્દો <span class="text-rose-500">*</span></label>
+                  <select id="formDesignation" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન <span class="text-rose-500">*</span></label>
+                  <select id="formSalutation" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                    <option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option>
+                    <option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option>
+                    <option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું નામ <span class="text-rose-500">*</span></label>
+                  <input type="text" id="formSchoolName" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ <span class="text-rose-500">*</span></label>
+                  <input type="date" id="formReportDate" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50/45 border border-emerald-200/70 rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900 border-b border-emerald-200/60 pb-2">
+                <span>🗓️</span><span>૨. રજાનો પ્રકાર અને તારીખો</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">રજાનો પ્રકાર <span class="text-rose-500">*</span></label>
+                  <select id="formLeaveType" onchange="evaluateLiveLeaveQuota()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ થયા તારીખ <span class="text-rose-500">*</span></label>
+                  <input type="date" id="formStartDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી ? તારીખ <span class="text-rose-500">*</span></label>
+                  <input type="date" id="formEndDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">કુલ કેટલા દિવસ રજા <span class="text-rose-500">*</span></label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" step="0.5" min="0.5" id="formTotalDays" oninput="evaluateLiveLeaveQuota()" required placeholder="1" class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-sm bg-white font-bold roboto-font text-emerald-900 outline-none text-center">
+                    <button type="button" onclick="setHalfDayLeave()" class="h-11 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold whitespace-nowrap">૦.૫ (અડધી)</button>
+                  </div>
+                </div>
+              </div>
+              <div id="liveQuotaStatusBox" class="hidden rounded-2xl p-3.5 border text-xs sm:text-sm transition-all"></div>
+            </div>
+
+            <div class="bg-indigo-50/40 border border-indigo-200/70 rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-indigo-950 border-b border-indigo-200/60 pb-2">
+                <span>🤝</span><span>૩. રજા માંગવાનું કારણ અને વર્ગ સંચાલન વ્યવસ્થા</span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન કરનાર શિક્ષક <span class="text-rose-500">*</span></label>
+                  <select id="formSubstituteTeacher" required class="w-full h-11 border border-indigo-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                    <option value="">-- શિક્ષક પસંદ કરો --</option>
+                  </select>
+                </div>
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">રજા માંગવાનું કારણ <span class="text-rose-500">*</span></label>
+                  <input type="text" id="formReason" required placeholder="દા.ત. સામાજિક કારણોસર..." class="w-full h-11 border border-indigo-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-medium text-slate-800 outline-none">
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button type="button" onclick="setQuickReason('સામાજિક કારણોસર')" class="px-3 py-1 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 rounded-full text-[11px] font-semibold">સામાજિક કારણોસર</button>
+                    <button type="button" onclick="setQuickReason('કૌટુંબિક કારણોસર')" class="px-3 py-1 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 rounded-full text-[11px] font-semibold">કૌટુંબિક કારણોસર</button>
+                    <button type="button" onclick="setQuickReason('બહારગામ જવાનું હોવાથી')" class="px-3 py-1 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 rounded-full text-[11px] font-semibold">બહારગામ જવાનું હોવાથી</button>
+                    <button type="button" onclick="setQuickReason('દવાખાનાના કામે જવાનું હોવાથી')" class="px-3 py-1 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 rounded-full text-[11px] font-semibold">દવાખાનાના કામે</button>
+                    <button type="button" onclick="setQuickReason('ધાર્મિક કારણોસર')" class="px-3 py-1 bg-white hover:bg-teal-50 text-slate-700 border border-slate-200 rounded-full text-[11px] font-semibold">ધાર્મિક કારણોસર</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-end gap-3">
+              <button type="reset" onclick="resetLeaveEntryForm()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-2xl">🔄 ફોર્મ સાફ કરો</button>
+              <button type="submit" id="btnSubmitLeaveForm" class="px-7 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md flex items-center gap-2">
+                <span>✅</span><span>રજા રિપોર્ટ સબમિટ કરો</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- મારી ભોગવેલ રજાઓની માહિતી -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-teal-600 text-lg">📋</span>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">મારી ભોગવેલ રજાઓની માહિતી</h2>
+                <p class="text-xs text-teal-700 font-bold" id="myLeavesSubtitle">લોગિન થયેલ ઈમેલ મુજબ રજાઓનો હિસાબ</p>
+              </div>
+            </div>
+            <span id="myLeavesCountBadge" class="inline-flex items-center px-3 py-1 bg-teal-50 text-teal-800 text-xs font-bold rounded-full border border-teal-200 roboto-font">0 અરજીઓ • 0 દિવસ</span>
+          </div>
+
+          <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+              <div class="lg:col-span-4 flex items-center gap-2">
+                <label class="text-xs font-bold text-slate-700 whitespace-nowrap">શૈક્ષણિક વર્ષ:</label>
+                <select id="myAcademicYearSelect" onchange="onMyAcademicYearChange()" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white font-bold text-slate-800 roboto-font outline-none"></select>
+              </div>
+              <div class="lg:col-span-8 flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="applyMySession('annual')" class="h-9 px-3 text-xs font-bold bg-teal-50 text-teal-800 rounded-xl border border-teal-200">વાર્ષિક સત્ર (જૂન-મે)</button>
+                <button type="button" onclick="applyMySession('term1')" class="h-9 px-3 text-xs font-bold bg-white text-slate-700 rounded-xl border border-slate-200">પ્રથમ સત્ર (જૂન-નવે)</button>
+                <button type="button" onclick="applyMySession('term2')" class="h-9 px-3 text-xs font-bold bg-white text-slate-700 rounded-xl border border-slate-200">દ્વિતીય સત્ર (ડિસે-મે)</button>
+                <button type="button" onclick="applyMyCurrentMonth()" class="h-9 px-3 text-xs font-bold bg-white text-slate-700 rounded-xl border border-slate-200">ચાલુ માસ</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-200/70 items-center">
+              <div class="sm:col-span-6 flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600 whitespace-nowrap">તારીખ:</span>
+                <input type="date" id="myStartDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
+                <span class="text-xs font-bold text-slate-400">થી</span>
+                <input type="date" id="myEndDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
+              </div>
+              <div class="sm:col-span-4">
+                <select id="myLeaveTypeFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold text-slate-700">
+                  <option value="">તમામ રજા પ્રકાર</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="button" onclick="resetMyLeavesFilters()" class="w-full h-10 px-3 bg-rose-50 text-rose-700 text-xs font-bold rounded-xl border border-rose-200">રીસેટ</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="myLeaveCategoryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-teal-900 text-white font-semibold">
+                  <th class="p-2.5 text-center">ક્રમ</th><th class="p-2.5">રજા શરૂ તારીખ</th><th class="p-2.5">કયા સુધી</th><th class="p-2.5">રજાનો પ્રકાર</th><th class="p-2.5 text-center">દિવસ</th><th class="p-2.5">કારણ</th><th class="p-2.5">વર્ગ સંચાલન</th><th class="p-2.5 text-center">સ્લિપ / શેર</th>
+                </tr>
+              </thead>
+              <tbody id="myLeavesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ટેબ B: મુખ્ય શાળા એડમિન ડેશબોર્ડ -->
+      <div id="adminDashboardView" class="hidden space-y-4">
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print space-y-4">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-indigo-600 text-lg">⚙️</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">એક્શન કંટ્રોલ પેનલ:</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openManageReportsModal()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-full shadow-xs flex items-center gap-1.5">
+                <span>✏️</span><span>રજા રિપોર્ટ એડિટ / ડિલીટ</span>
+              </button>
+              <button onclick="openBackupRestoreModal()" class="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-full shadow-xs flex items-center gap-1.5">
+                <span>☁️</span><span>JSON બેકઅપ & રિસ્ટોર</span>
+              </button>
+              <button onclick="openAdminMasterSettingsModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-full shadow-xs flex items-center gap-1.5">
+                <span>⚙️</span><span>શિક્ષક & રજા મર્યાદા સેટિંગ્સ</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <button onclick="openSlipModal()" class="h-12 px-4 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <span class="text-base">🟢</span><span>રજા રિપોર્ટ સ્લિપ (૩ A4)</span>
+            </button>
+            <button onclick="triggerSmartPrintSummary()" class="h-12 px-4 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <span class="text-base">🔴</span><span>પત્રક PDF / પ્રિન્ટ</span>
+            </button>
+            <button onclick="exportSummaryXLSX()" class="h-12 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <span class="text-base">📊</span><span>સમરી મેટ્રિક્સ (XLSX)</span>
+            </button>
+            <button onclick="openAllDetailsExportModal()" class="h-12 px-4 bg-gradient-to-r from-teal-700 to-emerald-800 hover:from-teal-800 hover:to-emerald-900 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2">
+              <span class="text-base">📥</span><span>તમામ વિગત એક્સેલ & શેર</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-2">
+            <div class="bg-sky-50/80 border border-sky-200/90 rounded-2xl p-3 sm:p-4 text-center">
+              <div id="kpiTotalApplications" class="text-2xl sm:text-3xl font-bold text-sky-950 num-font">0</div>
+              <div class="text-xs font-bold text-sky-700 uppercase mt-0.5">કુલ અરજીઓ</div>
+            </div>
+            <div class="bg-emerald-50/80 border border-emerald-200/90 rounded-2xl p-3 sm:p-4 text-center">
+              <div id="kpiTotalDays" class="text-2xl sm:text-3xl font-bold text-emerald-950 num-font">0</div>
+              <div class="text-xs font-bold text-emerald-700 uppercase mt-0.5">કુલ દિવસો</div>
+            </div>
+            <div class="bg-rose-50/80 border border-rose-200/90 rounded-2xl p-3 sm:p-4 text-center">
+              <div id="kpiTotalTeachers" class="text-2xl sm:text-3xl font-bold text-rose-950 num-font">0</div>
+              <div class="text-xs font-bold text-rose-700 uppercase mt-0.5">શિક્ષકો</div>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3 sm:p-4 text-center">
+              <div id="kpiAvgDays" class="text-2xl sm:text-3xl font-bold text-amber-950 num-font">0</div>
+              <div class="text-xs font-bold text-amber-700 uppercase mt-0.5">સરેરાશ દિવસો</div>
+            </div>
+            <div class="bg-purple-50/80 border border-purple-200/90 rounded-2xl p-3 sm:p-4 text-center col-span-2 sm:col-span-1">
+              <div id="kpiTopTeacher" class="text-xs sm:text-sm font-bold text-purple-950 truncate mt-1">-</div>
+              <div class="text-xs font-bold text-purple-700 uppercase mt-0.5">સૌથી વધુ રજા</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-rose-500 text-lg">📍</span><h2 class="text-sm sm:text-base font-bold text-slate-800">સમયગાળો અને સત્ર પસંદ કરો:</h2>
+            </div>
+            <span class="text-xs font-bold text-indigo-600">Realtime સિંક સક્રિય</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+            <div class="lg:col-span-4 flex items-center gap-2">
+              <label class="text-xs sm:text-sm font-bold text-slate-700 whitespace-nowrap">શૈક્ષણિક વર્ષ:</label>
+              <select id="academicYearSelect" onchange="onAcademicYearChange()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white font-bold text-slate-800 roboto-font outline-none"></select>
+            </div>
+            <div class="lg:col-span-8 flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button onclick="applySessionForYear('annual')" class="flex-1 sm:flex-none h-10 px-3 text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 rounded-xl border border-indigo-200">વાર્ષિક સત્ર (જૂન-મે)</button>
+              <button onclick="applySessionForYear('term1')" class="flex-1 sm:flex-none h-10 px-3 text-xs sm:text-sm font-bold bg-slate-50 text-slate-700 rounded-xl border border-slate-200">પ્રથમ સત્ર (જૂન-નવે)</button>
+              <button onclick="applySessionForYear('term2')" class="flex-1 sm:flex-none h-10 px-3 text-xs sm:text-sm font-bold bg-slate-50 text-slate-700 rounded-xl border border-slate-200">દ્વિતીય સત્ર (ડિસે-મે)</button>
+              <button onclick="applyCurrentMonth()" class="h-10 px-3.5 text-xs sm:text-sm font-bold bg-slate-50 text-slate-700 rounded-xl border border-slate-200">ચાલુ માસ</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-center">
+            <div class="lg:col-span-6 flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap">ચોક્કસ તારીખ:</span>
+              <input type="date" id="startDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
+              <span class="text-xs font-bold text-slate-400">થી</span>
+              <input type="date" id="endDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
+            </div>
+            <div class="lg:col-span-6 flex items-center gap-2">
+              <div class="relative flex-1">
+                <input type="text" id="searchFilter" oninput="applyFilters()" placeholder="નામથી શોધો..." class="w-full h-11 border border-slate-300 rounded-xl pl-9 pr-2 text-xs sm:text-sm outline-none">
+                <span class="absolute left-3 top-3.5 text-slate-400 text-sm">🔍</span>
+              </div>
+              <button onclick="resetFilters()" class="h-11 px-4 bg-rose-50 text-rose-700 text-xs sm:text-sm font-bold rounded-xl border border-rose-200 whitespace-nowrap">સંપૂર્ણ રીસેટ</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-5 no-print space-y-3">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <span class="text-emerald-600 text-lg">📋</span><h2 class="text-sm sm:text-base font-bold text-slate-800">મલ્ટીપલ ડેટા ફિલ્ટર્સ પસંદ કરો:</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <button type="button" onclick="openFilterModal('teacherFilterModal')" class="h-12 bg-slate-50 border border-slate-200 rounded-2xl px-3 text-xs sm:text-sm flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 truncate"><span class="text-base">👨‍🏫</span><span class="font-bold text-slate-800 truncate">શિક્ષકશ્રીનું નામ</span></div>
+              <span id="teacherBadgeText" class="text-[10px] sm:text-xs bg-orange-100 text-orange-800 font-bold px-2 py-0.5 rounded-full">તમામ</span>
+            </button>
+            <button type="button" onclick="openFilterModal('leaveTypeFilterModal')" class="h-12 bg-slate-50 border border-slate-200 rounded-2xl px-3 text-xs sm:text-sm flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 truncate"><span class="text-base">📋</span><span class="font-bold text-slate-800 truncate">રજાનો પ્રકાર</span></div>
+              <span id="typeBadgeText" class="text-[10px] sm:text-xs bg-orange-100 text-orange-800 font-bold px-2 py-0.5 rounded-full">તમામ</span>
+            </button>
+            <button type="button" onclick="openFilterModal('monthFilterModal')" class="h-12 bg-slate-50 border border-slate-200 rounded-2xl px-3 text-xs sm:text-sm flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 truncate"><span class="text-base">🌙</span><span class="font-bold text-slate-800 truncate">માસ (Month)</span></div>
+              <span id="monthBadgeText" class="text-[10px] sm:text-xs bg-orange-100 text-orange-800 font-bold px-2 py-0.5 rounded-full">તમામ</span>
+            </button>
+            <button type="button" onclick="openFilterModal('yearFilterModal')" class="h-12 bg-slate-50 border border-slate-200 rounded-2xl px-3 text-xs sm:text-sm flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 truncate"><span class="text-base">🗓️</span><span class="font-bold text-slate-800 truncate">વર્ષ (Year)</span></div>
+              <span id="yearBadgeText" class="text-[10px] sm:text-xs bg-orange-100 text-orange-800 font-bold px-2 py-0.5 rounded-full">તમામ</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-sm no-print">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-700 uppercase mb-2 flex items-center gap-2"><span>📊</span><span>પસંદ કરેલ સમયમાં રજા પ્રકાર વિતરણ:</span></h3>
+          <div class="h-44 sm:h-52 max-w-md mx-auto"><canvas id="typeChart"></canvas></div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden print-shadow-none">
+          <div class="overflow-x-auto p-1 sm:p-2">
+            <table id="matrixTable" class="print-table w-full text-left border-collapse text-xs sm:text-sm">
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- સ્લિપ પ્રિન્ટ કન્ટેનર -->
+  <div id="slipsPrintContainer" class="slips-print-view hidden"></div>
+
+  <!-- S1. સુપર એડમિન: નવી શાળા ઉમેરો / એડિટ મોડલ -->
+  <div id="superAdminSchoolModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-indigo-200">
+      <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
+        <div class="flex items-center gap-2"><span class="text-indigo-700 text-xl">🏫</span><h3 id="saSchoolModalTitle" class="text-base sm:text-lg font-bold text-indigo-950">નવી શાળા ઉમેરો</h3></div>
+        <button onclick="closeModalWithHistory('superAdminSchoolModal')" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <form onsubmit="submitSuperAdminSchoolForm(event)" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5 text-xs sm:text-sm">
+        <input type="hidden" id="saOldDise" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">DISE કોડ (૧૧ અંક) *</label><input type="text" id="saDiseCode" required placeholder="24070607601" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-bold roboto-font"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું પૂરું નામ *</label><input type="text" id="saSchoolName" required placeholder="ઝાણું પ્રાથમિક શાળા" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">આચાર્ય એડમિન Gmail *</label><input type="text" id="saAdminEmails" required placeholder="principal@gmail.com" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">સી.આર.સી.</label><input type="text" id="saCrc" placeholder="કણભા" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">તાલુકો</label><input type="text" id="saTaluka" placeholder="દસ્ક્રોઇ" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">જિલ્લો</label><input type="text" id="saDistrict" placeholder="અમદાવાદ" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">મોબાઈલ</label><input type="text" id="saMobile" placeholder="9033234525" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">સ્થિતિ *</label><select id="saStatus" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-bold bg-white"><option value="Active">Active (ચાલુ)</option><option value="Suspended">Suspended (સ્થગિત)</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">એક્સપાયરી તારીખ *</label><input type="date" id="saExpiryIso" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModalWithHistory('superAdminSchoolModal')" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl">રદ કરો</button>
+          <button type="submit" id="btnSaveSaSchool" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow">💾 શાળા સેવ કરો</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- S2. સુપર એડમિન: એક્સપાયરી તારીખ મેનેજર -->
+  <div id="superAdminExpiryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
+      <div class="p-4 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-amber-950">📅 એક્સપાયરી તારીખ મેનેજર</h3>
+        <button onclick="closeModalWithHistory('superAdminExpiryModal')" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div id="saExpiryListBody" class="p-4 overflow-y-auto flex-1 divide-y divide-slate-100 text-xs sm:text-sm"></div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModalWithHistory('superAdminExpiryModal')" class="px-5 py-2 bg-slate-800 text-white font-bold text-xs rounded-xl">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3. JSON બેકઅપ અને રિસ્ટોર મોડલ -->
+  <div id="backupRestoreModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-sky-200">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">☁️ JSON બેકઅપ અને રિસ્ટોર</h3>
+        <button onclick="closeModalWithHistory('backupRestoreModal')" class="w-8 h-8 rounded-full text-slate-500 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 space-y-1">
+          <div>શાળા: <strong id="bkSchoolLabel"></strong></div>
+          <div class="text-[11px] text-slate-600">તમારો તમામ ડેટા Firebase Realtime Database પર સુરક્ષિત છે. તમે અગાઉની Google Drive / Apps Script ની <strong>.json</strong> બેકઅપ ફાઇલ પણ અહીંથી સીધી રિસ્ટોર કરી શકો છો.</div>
+        </div>
+        <button type="button" onclick="triggerDownloadJsonBackup()" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-xs rounded-2xl shadow-sm flex items-center justify-center gap-2">
+          <span>📥</span><span>સંપૂર્ણ બેકઅપ ફાઇલ ડાઉનલોડ (.json)</span>
+        </button>
+        <div class="border-t border-slate-200 pt-3.5 space-y-2">
+          <input type="file" id="restoreJsonFileInput" accept=".json" onchange="handleRestoreJsonFileSelected(event)" class="hidden">
+          <button type="button" onclick="document.getElementById('restoreJsonFileInput').click()" class="w-full py-3 px-4 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-xs rounded-2xl flex items-center justify-center gap-2">
+            <span>📂</span><span>જૂની બેકઅપ ફાઇલ (.json) પસંદ કરી રિસ્ટોર કરો</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4. આચાર્ય: રજા રિપોર્ટ એડિટ / ડિલીટ મેનેજર મોડલ -->
+  <div id="manageReportsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-amber-200">
+      <div class="p-4 border-b border-amber-100 bg-amber-50/80 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-amber-950">✏️ રજા રિપોર્ટ એડિટ અથવા ડિલીટ કરો</h3>
+          <p class="text-xs text-slate-600 mt-0.5">ભૂલથી ભરાયેલ રિપોર્ટ સુધારો અથવા શિક્ષક હાજર થયા હોય તો રિપોર્ટ ડિલીટ કરો</p>
+        </div>
+        <button onclick="closeModalWithHistory('manageReportsModal')" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 border-b border-slate-100 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+        <div class="sm:col-span-5">
+          <select id="manageReportTeacherFilter" onchange="renderManageReportsTable()" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold"><option value="">-- તમામ શિક્ષકો --</option></select>
+        </div>
+        <div class="sm:col-span-5 relative">
+          <input type="text" id="manageReportSearchInput" oninput="renderManageReportsTable()" placeholder="તારીખ, રજા પ્રકાર કે કારણથી શોધો..." class="w-full h-10 border border-slate-300 rounded-xl pl-8 pr-3 text-xs sm:text-sm bg-white">
+          <span class="absolute left-2.5 top-2.5 text-slate-400 text-sm">🔍</span>
+        </div>
+        <div class="sm:col-span-2 text-right">
+          <span id="manageReportsCountBadge" class="inline-block px-3 py-1.5 bg-amber-100 text-amber-950 rounded-xl text-xs font-bold roboto-font">0 રિપોર્ટ</span>
+        </div>
+      </div>
+      <div class="overflow-auto flex-1">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-100 text-slate-800 border-b font-bold sticky top-0 z-10">
+            <tr><th class="p-2.5 text-center">ક્રમ</th><th class="p-2.5">શિક્ષકશ્રીનું નામ</th><th class="p-2.5">રજા તારીખ</th><th class="p-2.5">રજા પ્રકાર</th><th class="p-2.5 text-center">દિવસ</th><th class="p-2.5">કારણ</th><th class="p-2.5 text-center">એક્શન</th></tr>
+          </thead>
+          <tbody id="manageReportsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModalWithHistory('manageReportsModal')" class="px-5 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5. આચાર્ય: સિંગલ રજા રિપોર્ટ એડિટ ફોર્મ મોડલ -->
+  <div id="editLeaveReportModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-indigo-200">
+      <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-indigo-950">✏️ રજા રિપોર્ટમાં સુધારો (Edit) કરો</h3>
+        <button onclick="closeModalWithHistory('editLeaveReportModal')" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <form onsubmit="submitEditLeaveReportForm(event)" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5 text-xs sm:text-sm">
+        <input type="hidden" id="editRepId" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">શિક્ષકશ્રીનું નામ *</label><select id="editRepTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">હોદ્દો *</label><select id="editRepDesignation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન *</label><select id="editRepSalutation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"><option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option><option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option><option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું નામ *</label><input type="text" id="editRepSchool" required class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ *</label><input type="date" id="editRepReportDate" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">રજાનો પ્રકાર *</label><select id="editRepLeaveType" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન કરનાર *</label><select id="editRepSubTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ તારીખ *</label><input type="date" id="editRepStartDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી તારીખ *</label><input type="date" id="editRepEndDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">કુલ દિવસ *</label><div class="flex items-center gap-2"><input type="number" step="0.5" min="0.5" id="editRepDays" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold text-center"><button type="button" onclick="setEditModalHalfDay()" class="h-11 px-3 bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold">૦.૫</button></div></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">કારણ *</label><input type="text" id="editRepReason" required class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModalWithHistory('editLeaveReportModal')" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl">રદ કરો</button>
+          <button type="submit" id="btnSaveEditedReport" class="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow">💾 સુધારા સેવ કરો</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ૧-૪. ફિલ્ટર મોડલ્સ -->
+  <div id="teacherFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base sm:text-lg font-bold text-orange-900">👨‍🏫 શિક્ષકો પસંદ કરો</h3><button onclick="closeFilterModal('teacherFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
+      <div class="px-4 pt-3 pb-1"><input type="text" oninput="filterCardsInModal(this.value, 'teacherCheckboxList')" placeholder="શિક્ષકનું નામ શોધો..." class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm"></div>
+      <div class="p-4 modal-scroll flex-1 space-y-3">
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 flex items-center justify-between"><label class="flex items-center gap-2.5 cursor-pointer font-bold text-orange-950 text-xs"><input type="checkbox" id="masterTeacherCheck" checked onchange="selectAllInFilter('teacherCheck', this.checked)" class="w-4 h-4 rounded"><span>બધા શિક્ષકો પસંદ / સાફ કરો</span></label></div>
+        <div id="teacherCheckboxList" class="border border-orange-200/90 rounded-2xl bg-white divide-y divide-slate-100"></div>
+      </div>
+      <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('teacherFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
+    </div>
+  </div>
+
+  <div id="leaveTypeFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">📋 રજાનો પ્રકાર પસંદ કરો</h3><button onclick="closeFilterModal('leaveTypeFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
+      <div class="p-4 modal-scroll flex-1 space-y-3">
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3"><label class="flex items-center gap-2.5 cursor-pointer font-bold text-orange-950 text-xs"><input type="checkbox" checked onchange="selectAllInFilter('typeCheck', this.checked)" class="w-4 h-4 rounded"><span>બધા પ્રકાર પસંદ / સાફ કરો</span></label></div>
+        <div id="leaveTypeCheckboxList" class="border border-orange-200/90 rounded-2xl bg-white divide-y divide-slate-100"></div>
+      </div>
+      <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('leaveTypeFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
+    </div>
+  </div>
+
+  <div id="monthFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">🌙 માસ પસંદ કરો</h3><button onclick="closeFilterModal('monthFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
+      <div class="p-4 modal-scroll flex-1 space-y-3">
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3"><label class="flex items-center gap-2.5 cursor-pointer font-bold text-orange-950 text-xs"><input type="checkbox" checked onchange="selectAllInFilter('monthCheck', this.checked)" class="w-4 h-4 rounded"><span>બધા માસ પસંદ / સાફ કરો</span></label></div>
+        <div id="monthCheckboxList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+      <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('monthFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
+    </div>
+  </div>
+
+  <div id="yearFilterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 no-print">
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-orange-100 flex items-center justify-between"><h3 class="text-base font-bold text-orange-900">🗓️ વર્ષ પસંદ કરો</h3><button onclick="closeFilterModal('yearFilterModal')" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button></div>
+      <div class="p-4 modal-scroll flex-1 space-y-3">
+        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3"><label class="flex items-center gap-2.5 cursor-pointer font-bold text-orange-950 text-xs"><input type="checkbox" checked onchange="selectAllInFilter('yearCheck', this.checked)" class="w-4 h-4 rounded"><span>બધા વર્ષ પસંદ કરો</span></label></div>
+        <div id="yearCheckboxList" class="border border-orange-200/90 rounded-2xl bg-white divide-y divide-slate-100"></div>
+      </div>
+      <div class="p-4 border-t border-slate-100"><button onclick="closeFilterModal('yearFilterModal')" class="w-full py-3.5 bg-orange-600 text-white font-bold rounded-2xl">લાગુ કરો</button></div>
+    </div>
+  </div>
+
+  <!-- ૫. રજા રિપોર્ટ સ્લિપ સિલેક્શન મોડલ -->
+  <div id="slipSelectionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 sm:p-5 border-b border-orange-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-orange-950">📄 રજા રિપોર્ટ સ્લિપ પસંદ કરો</h3>
+          <p class="text-[11px] text-slate-500">લેટેસ્ટ રજા સૌથી ઉપર રહેશે (A4 પેજમાં પ્રિન્ટ/શેર કરતી વખતે પણ સૌથી ઉપર આવશે)</p>
+        </div>
+        <button onclick="closeSlipModal()" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3.5 text-xs sm:text-sm">
+        <div class="bg-orange-50/70 border border-orange-200/90 rounded-2xl p-3.5 space-y-2">
+          <div class="font-bold text-orange-950 text-xs sm:text-sm">📄 પ્રિન્ટિંગ પોઝિશન (A4 પેજમાં ક્યાં પ્રિન્ટ કરવું છે?):</div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-4 pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer font-medium"><input type="radio" name="slipPrintPos" value="auto" checked class="w-4 h-4"><span>સળંગ (Auto 3 per page)</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-medium"><input type="radio" name="slipPrintPos" value="top" class="w-4 h-4"><span>ટોપ પર (સ્લોટ ૧)</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-medium"><input type="radio" name="slipPrintPos" value="center" class="w-4 h-4"><span>સેન્ટરમાં (સ્લોટ ૨)</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-medium"><input type="radio" name="slipPrintPos" value="bottom" class="w-4 h-4"><span>બોટમ પર (સ્લોટ ૩)</span></label>
+          </div>
+        </div>
+        <div class="border border-orange-200/90 rounded-2xl overflow-hidden bg-white">
+          <div class="p-3 bg-orange-50/60 flex items-center justify-between border-b border-orange-100">
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-orange-950 text-xs sm:text-sm"><input type="checkbox" id="selectAllSlipsCheck" onchange="toggleSelectAllSlips(this.checked)" class="w-4 h-4 rounded"><span>બધા પસંદ / સાફ કરો</span></label>
+            <span id="selectedSlipsCountBadge" class="text-xs bg-orange-600 text-white font-bold px-2.5 py-0.5 rounded-full roboto-font">0 રિપોર્ટ</span>
+          </div>
+          <div class="max-h-80 overflow-y-auto divide-y divide-slate-100 p-1" id="slipsListContainer"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2">
+        <button onclick="closeSlipModal()" class="px-5 py-3 bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm rounded-2xl">રદ કરો</button>
+        <div class="flex items-center gap-2 flex-1 justify-end">
+          <button id="btnShareSlipsWhatsApp" onclick="shareSelectedSlipsWhatsApp()" class="py-3 px-4 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md flex items-center gap-2"><span>📱</span><span>વોટ્સએપ ફોટો શેર</span></button>
+          <button onclick="renderAndDirectPrintSlips()" class="py-3 px-4 bg-gradient-to-r from-rose-600 to-red-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md flex items-center gap-2"><span>🖨️</span><span>સીધું પ્રિન્ટ પ્રિવ્યુ જુઓ</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ૬. તમામ વિગત (XLSX) મોડલ -->
+  <div id="allDetailsExportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h3 class="text-base font-bold text-indigo-950">📑 તમામ શિક્ષકોની વિગતવાર એક્સેલ (XLSX) ડાઉનલોડ</h3>
+        <button onclick="closeAllDetailsExportModal()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-4 text-xs sm:text-sm">
+        <div class="border border-indigo-200 rounded-xl p-3 bg-indigo-50/40">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-indigo-100">
+            <span class="font-bold text-indigo-950">📋 કૉલમો પસંદ કરો:</span>
+            <div class="flex gap-2"><button onclick="toggleAllColumnsInModal(true)" class="text-xs text-indigo-700 font-bold">બધી પસંદ</button><span>|</span><button onclick="toggleAllColumnsInModal(false)" class="text-xs text-slate-600 font-bold">બધી કાઢો</button></div>
+          </div>
+          <div id="modalSheetColumnsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-36 overflow-y-auto p-1"></div>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-3">
+          <div class="flex items-center justify-between pb-1 border-b border-slate-200"><span class="font-bold text-slate-800">🔍 ડેટા ફિલ્ટર્સ:</span><span id="modalLiveCountBadge" class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-0.5 rounded-full roboto-font">0 રેકોર્ડ્સ</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">શરૂઆત તારીખ</label><input type="date" id="modalStartDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">અંતિમ તારીખ</label><input type="date" id="modalEndDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div class="border bg-white rounded-lg p-2"><div class="flex justify-between mb-1 pb-1 border-b"><span class="font-bold text-xs">શિક્ષક</span><button onclick="toggleModalCheck('modalTeacherCheck')" class="text-[10px] text-indigo-600 font-bold">બધા</button></div><div id="modalTeacherList" class="modal-scroll space-y-1"></div></div>
+            <div class="border bg-white rounded-lg p-2"><div class="flex justify-between mb-1 pb-1 border-b"><span class="font-bold text-xs">પ્રકાર</span><button onclick="toggleModalCheck('modalTypeCheck')" class="text-[10px] text-indigo-600 font-bold">બધા</button></div><div id="modalLeaveTypeList" class="modal-scroll space-y-1"></div></div>
+            <div class="border bg-white rounded-lg p-2"><div class="flex justify-between mb-1 pb-1 border-b"><span class="font-bold text-xs">વર્ષ</span><button onclick="toggleModalCheck('modalYearCheck')" class="text-[10px] text-indigo-600 font-bold">બધા</button></div><div id="modalYearList" class="modal-scroll space-y-1"></div></div>
+            <div class="border bg-white rounded-lg p-2"><div class="flex justify-between mb-1 pb-1 border-b"><span class="font-bold text-xs">માસ</span><button onclick="toggleModalCheck('modalMonthCheck')" class="text-[10px] text-indigo-600 font-bold">બધા</button></div><div id="modalMonthList" class="modal-scroll space-y-1"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <button onclick="closeAllDetailsExportModal()" class="px-4 py-2 bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl">રદ કરો</button>
+        <button onclick="executeAllDetailsStyledXLSX()" class="px-5 py-2.5 bg-indigo-600 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg">📥 XLSX ડાઉનલોડ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ૭. સિંગલ શિક્ષક વિગત મોડલ -->
+  <div id="teacherModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div id="teacherModalCaptureArea" class="bg-white p-4 overflow-y-auto flex-1">
+        <div class="p-3 mb-3 bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl flex items-center justify-between">
+          <div>
+            <div id="modalSchoolHeaderLabel" class="text-[11px] font-bold text-indigo-600 uppercase">શાળા રજા વિગત પત્રક</div>
+            <h3 id="modalTeacherName" class="text-base sm:text-lg font-bold text-indigo-950 mt-0.5">શિક્ષકની રજાઓની વિગત</h3>
+            <p id="modalTeacherStats" class="text-xs text-slate-600 font-medium mt-0.5"></p>
+          </div>
+          <span class="text-2xl">📋</span>
+        </div>
+        <div class="border border-slate-200 rounded-2xl overflow-x-auto">
+          <table class="w-full border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b font-bold"><th class="p-2.5 text-left">શરૂઆત તારીખ</th><th class="p-2.5 text-left">ક્યાં સુધી</th><th class="p-2.5 text-left">રજા પ્રકાર</th><th class="p-2.5 text-center">દિવસ</th><th class="p-2.5 text-left">કારણ</th><th id="teacherModalActionColHead" class="p-2.5 text-center capture-hide">એક્શન</th></tr>
+            </thead>
+            <tbody id="modalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="mt-3 text-right text-[10px] text-slate-400 roboto-font">રિપોર્ટ જનરેટ તારીખ: <span id="modalReportDateText"></span></div>
+      </div>
+      <div class="p-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportSingleTeacherXLSX()" class="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl shadow">📊 XLSX ડાઉનલોડ</button>
+          <button id="btnShareSingleTeacherWhatsApp" onclick="shareSingleTeacherLeaveImageWhatsApp()" class="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-green-600 text-white text-xs font-bold rounded-xl shadow">📱 વોટ્સએપ શેર (ફોટો)</button>
+        </div>
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 text-white text-xs font-semibold rounded-xl">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ૮. શાળા એડમિન માસ્ટર સેટિંગ્સ મોડલ -->
+  <div id="adminMasterSettingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 no-print">
+    <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-indigo-950">⚙️ શિક્ષક માહિતી, રજાના પ્રકાર અને ક્વોટા મર્યાદા સેટિંગ્સ</h3>
+          <p class="text-xs text-slate-600 mt-0.5">શિક્ષકો ઉમેરો, તેમના Gmail લિંક કરો તથા રજાની મર્યાદા નક્કી કરો</p>
+        </div>
+        <button onclick="closeAdminMasterSettingsModal()" class="w-8 h-8 rounded-full bg-white text-slate-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="px-4 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2">
+        <button id="subTabBtnTeachers" onclick="switchSettingsSubTab('teachers')" class="px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-indigo-900 border border-b-0">👨‍🏫 શિક્ષક યાદી</button>
+        <button id="subTabBtnLeaveRules" onclick="switchSettingsSubTab('leaveRules')" class="px-4 py-2 rounded-t-xl text-xs font-bold text-slate-600">⚖️ રજાના નિયમો</button>
+        <button id="subTabBtnIndividualQuotas" onclick="switchSettingsSubTab('individualQuotas')" class="px-4 py-2 rounded-t-xl text-xs font-bold text-slate-600">🎖️ ખાસ ફાળવણી</button>
+        <button id="subTabBtnDesignations" onclick="switchSettingsSubTab('designations')" class="px-4 py-2 rounded-t-xl text-xs font-bold text-slate-600">🏷️ હોદ્દો</button>
+        <button id="subTabBtnLeaveTypes" onclick="switchSettingsSubTab('leaveTypes')" class="px-4 py-2 rounded-t-xl text-xs font-bold text-slate-600">📋 રજા પ્રકાર</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-4 text-xs sm:text-sm">
+        <div id="settingsSubViewTeachers" class="space-y-4">
+          <div class="bg-indigo-50/50 border border-indigo-200 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between"><span id="teacherEditFormTitle" class="font-bold text-indigo-950">➕ નવા શિક્ષક ઉમેરો / એડિટ કરો</span><button type="button" onclick="resetTeacherAdminForm()" class="text-xs text-rose-600 font-bold">ક્લીયર</button></div>
+            <input type="hidden" id="editTeacherOldName" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-0.5">પૂરું નામ *</label><input type="text" id="editTeacherName" placeholder="પટેલ રમેશભાઈ..." class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold"></div>
+              <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-700 mb-0.5">Gmail (અલ્પવિરામથી ૨ કે વધુ)</label><input type="text" id="editTeacherEmail" placeholder="email1@gmail.com, email2@gmail.com" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white roboto-font"></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-0.5">હોદ્દો</label><select id="editTeacherDesig" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold"></select></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-0.5">સંબોધન</label><select id="editTeacherSalutation" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold"><option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option><option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option><option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option></select></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-0.5">શાળાનું નામ</label><input type="text" id="editTeacherSchool" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold"></div>
+              <div class="sm:col-span-3 flex justify-end"><button type="button" onclick="submitAdminTeacherProfile()" class="px-6 h-10 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow">💾 શિક્ષક માહિતી સેવ કરો</button></div>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-800 border-b font-bold"><tr><th class="p-2.5">શિક્ષકશ્રીનું નામ</th><th class="p-2.5">હોદ્દો</th><th class="p-2.5">રજીસ્ટર Gmail</th><th class="p-2.5 text-center">સ્થિતિ</th><th class="p-2.5 text-center">એક્શન</th></tr></thead>
+              <tbody id="adminTeachersDirectoryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="settingsSubViewLeaveRules" class="hidden space-y-3">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900">
+            💡 <strong>માર્ગદર્શન:</strong> <strong>Global</strong> પસંદ કરશો તો જ વાર્ષિક મર્યાદાનું બોક્સ ચાલુ થશે (જેમ કે CL=12, RH=2). <strong>Individual</strong> માં BLO/વસ્તી ગણતરી જેવી ખાસ ફાળવણી લાગુ પડશે.
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-800 border-b font-bold"><tr><th class="p-2.5">રજાનો પ્રકાર</th><th class="p-2.5">નિયમ પ્રકાર</th><th class="p-2.5">વાર્ષિક મર્યાદા</th><th class="p-2.5 text-center">એક્શન</th></tr></thead>
+              <tbody id="adminLeaveRulesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="settingsSubViewIndividualQuotas" class="hidden space-y-4">
+          <div class="bg-teal-50/50 border border-teal-200 rounded-2xl p-3.5 space-y-3">
+            <div class="font-bold text-teal-950 text-xs sm:text-sm">🎖️ પ્રમાણપત્ર આધારિત રજા ફાળવણી</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+              <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">શિક્ષક *</label><select id="quotaTeacherSelect" class="w-full h-10 border rounded-xl px-2 text-xs bg-white font-semibold"></select></div>
+              <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">રજા પ્રકાર *</label><select id="quotaTypeSelect" class="w-full h-10 border rounded-xl px-2 text-xs bg-white font-semibold"></select></div>
+              <div><label class="block text-[11px] font-bold mb-0.5">દિવસો *</label><input type="number" step="0.5" id="quotaDaysInput" placeholder="19" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font font-bold text-center"></div>
+              <div><label class="block text-[11px] font-bold mb-0.5">ક્યારથી *</label><input type="date" id="quotaStartInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
+              <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">ક્યાં સુધી *</label><input type="date" id="quotaEndInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
+              <div class="lg:col-span-3"><label class="block text-[11px] font-bold mb-0.5">નોંધ</label><input type="text" id="quotaNoteInput" placeholder="BLO સર્ટિફિકેટ" class="w-full h-10 border rounded-xl px-3 text-xs bg-white"></div>
+              <div class="lg:col-span-1 flex items-end"><button type="button" onclick="submitIndividualQuota()" class="w-full h-10 bg-teal-700 text-white font-bold text-xs rounded-xl shadow">💾 સેવ</button></div>
+            </div>
+          </div>
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-800 border-b font-bold"><tr><th class="p-2.5">શિક્ષક</th><th class="p-2.5">રજા પ્રકાર</th><th class="p-2.5 text-center">દિવસો</th><th class="p-2.5">સમયગાળો</th><th class="p-2.5">નોંધ</th><th class="p-2.5 text-center">એક્શન</th></tr></thead>
+              <tbody id="adminIndividualQuotasTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="settingsSubViewDesignations" class="hidden space-y-3">
+          <div class="flex gap-2"><input type="text" id="newDesignationInput" placeholder="નવો હોદ્દો..." class="flex-1 h-10 border rounded-xl px-3 text-xs"><button type="button" onclick="addNewMasterItem('designation')" class="px-4 h-10 bg-emerald-600 text-white font-bold text-xs rounded-xl">➕ ઉમેરો</button></div>
+          <div id="adminDesignationsList" class="border rounded-2xl divide-y bg-white"></div>
+        </div>
+
+        <div id="settingsSubViewLeaveTypes" class="hidden space-y-3">
+          <div class="flex gap-2"><input type="text" id="newLeaveTypeInput" placeholder="નવો રજા પ્રકાર..." class="flex-1 h-10 border rounded-xl px-3 text-xs"><button type="button" onclick="addNewMasterItem('leaveType')" class="px-4 h-10 bg-emerald-600 text-white font-bold text-xs rounded-xl">➕ ઉમેરો</button></div>
+          <div id="adminLeaveTypesList" class="border rounded-2xl divide-y bg-white"></div>
+        </div>
+      </div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex justify-end"><button onclick="closeAdminMasterSettingsModal()" class="px-5 py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl">બંધ કરો</button></div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- FIREBASE REALTIME DATABASE CONFIGURATION & COMPLETE ENGINE         -->
+  <!-- ================================================================== -->
   <script>
-    // Google Apps Script ની /exec URL
-    const SCRIPT_BASE_URL = "https://script.google.com/macros/s/AKfycbwgAkdZci5Zhx7fYwjrG4XpFLNzjZ2sua7ln5JruaMWPBj9Qmw8kVmNtvLRcYU_KrTXIA/exec";
+    // 1. Dynamic App Icon & PWA Manifest Generator
+    (function setupCustomLeaveAppIcons() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
 
-    // URL માંથી શાળાનો DISE કોડ મેળવવો (?dise= અથવા જૂની લિંક માટે ?school=)
-    const urlParams = new URLSearchParams(window.location.search);
-    let diseCode = (urlParams.get('dise') || urlParams.get('school') || '').trim();
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0d9488');
+        grad.addColorStop(0.55, '#0284c7');
+        grad.addColorStop(1, '#3730a3');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 512, 512, 112);
+        ctx.fill();
 
-    // જો મોબાઈલ હોમ-સ્ક્રીન એપ આઈકનથી સીધી ખોલે અને URL માં કોડ ન હોય, તો ફોનમાં સેવ કરેલો કોડ લેવો
-    if (diseCode) {
-      localStorage.setItem('SAVED_SCHOOL_DISE', diseCode);
-    } else {
-      diseCode = localStorage.getItem('SAVED_SCHOOL_DISE') || '';
-    }
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(96, 108, 260, 304, 36);
+        ctx.fill();
 
-    const frame = document.getElementById('app-frame');
-    const loading = document.getElementById('loading-box');
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(96, 108, 260, 82, [36, 36, 0, 0]);
+        ctx.fill();
 
-    frame.src = diseCode
-      ? SCRIPT_BASE_URL + "?dise=" + encodeURIComponent(diseCode)
-      : SCRIPT_BASE_URL;
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(160, 104, 18, 0, Math.PI * 2);
+        ctx.arc(292, 104, 18, 0, Math.PI * 2);
+        ctx.fill();
 
-    frame.onload = function() {
-      loading.style.display = 'none';
-      frame.style.display = 'block';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.roundRect(136, 224, 144, 22, 11);
+        ctx.roundRect(136, 272, 176, 22, 11);
+        ctx.roundRect(136, 320, 116, 22, 11);
+        ctx.fill();
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(356, 356, 92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(316, 356);
+        ctx.lineTo(344, 384);
+        ctx.lineTo(400, 328);
+        ctx.stroke();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('dynamicAppleIcon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+
+        const manifestObj = {
+          name: 'શાળા રજા વ્યવસ્થાપન પોર્ટલ',
+          short_name: 'રજા રિપોર્ટ',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#eef4f6',
+          theme_color: '#0f766e',
+          icons: [
+            { src: pngDataUrl, sizes: '192x192', type: 'image/png' },
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestEl = document.getElementById('dynamicManifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+    })();
+
+    // 2. Your Firebase Project Configuration (Realtime Database)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDAyj6IgceC7tcMMzOjEzhQLino6i2izM8",
+      authDomain: "leave-report-6d4a5.firebaseapp.com",
+      databaseURL: "https://leave-report-6d4a5-default-rtdb.firebaseio.com",
+      projectId: "leave-report-6d4a5",
+      storageBucket: "leave-report-6d4a5.firebasestorage.app",
+      messagingSenderId: "870991020889",
+      appId: "1:870991020889:web:6a040bace5658ffa898248"
     };
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js');
+    firebase.initializeApp(firebaseConfig);
+    const rtdb = firebase.database();
+
+    const GITHUB_PORTAL_BASE_URL = 'https://thedppatel.github.io/Leave-Report/';
+    const SUPER_ADMIN_EMAILS = ['ahm06zanu@gmail.com', 'thedppatel@gmail.com'];
+    const DEFAULT_DISE_CODE = '24070607601';
+    const DEFAULT_DESIGNATIONS = ['આ. શિ.', 'મુ. શિ.', 'પ્રવાસી શિક્ષક', 'જ્ઞાન સહાયક', 'ખેલ સહાયક'];
+    const DEFAULT_LEAVE_TYPES = [
+      'કેજયુઅલ રજા', 'મરજીયાત રજા', 'B.L.O. વળતર રજા',
+      'વસ્તી ગણતરી વળતર રજા', 'સી. આર. સી. પ્રાપ્ત રજા', 'અર્ધપગારી રજા'
+    ];
+
+    let allRecords = [];
+    let allSheetHeaders = [
+      'Timestamp', 'Email address', 'શિક્ષકશ્રીનું નામ', 'હોદ્દો', 'સંબોધન',
+      'શાળાનું નામ', 'રિપોર્ટ ભર્યા તારીખ', 'રજાનો પ્રકાર', 'રજા માંગવાનું કારણ',
+      'રજા શરૂ થયા તારીખ', 'કયા સુધી ? તારીખ', 'કુલ કેટલા દિવસ રજા', 'વર્ગ સંચાલન કરનાર શિક્ષક'
+    ];
+    let currentFilteredRecords = [];
+    let myFilteredRecords = [];
+    let activeModalTeacher = '';
+    let typeChartInst = null;
+
+    let isSuperAdminUser = false;
+    let isAdminUser = false;
+    let currentUserEmail = '';
+    let matchedTeacherName = '';
+    let currentSchoolInfo = null;
+    let currentSchoolDise = '';
+    let masterSchoolsList = [];
+    let schoolDbDoc = null;
+
+    let teacherProfilesMap = {};
+    let activeTeachersList = [];
+    let allHistoricalTeachersList = [];
+    let allLeaveTypesList = [];
+    let masterDesignationsList = [];
+    let masterLeaveTypesList = [];
+    let leaveRulesMap = {};
+    let individualQuotasList = [];
+    let quotaUsageLedgerList = [];
+    let allYearsList = [];
+
+    const STORAGE_KEY_EMAIL = 'rtdb_leave_verified_email_v1';
+    const STORAGE_KEY_DISE = 'rtdb_leave_active_dise_v1';
+
+    const monthNames = [
+      { id: "01", name: "01 - જાન્યુઆરી" }, { id: "02", name: "02 - ફેબ્રુઆરી" },
+      { id: "03", name: "03 - માર્ચ" }, { id: "04", name: "04 - એપ્રિલ" },
+      { id: "05", name: "05 - મે" }, { id: "06", name: "06 - જૂન" },
+      { id: "07", name: "07 - જુલાઈ" }, { id: "08", name: "08 - ઓગસ્ટ" },
+      { id: "09", name: "09 - સપ્ટેમ્બર" }, { id: "10", name: "10 - ઓક્ટોબર" },
+      { id: "11", name: "11 - નવેમ્બર" }, { id: "12", name: "12 - ડિસેમ્બર" }
+    ];
+
+    function buildSchoolLink(dise) {
+      const base = GITHUB_PORTAL_BASE_URL.replace(/\/+$/, '');
+      return `${base}/?dise=${encodeURIComponent(dise)}`;
+    }
+
+    function isSuperAdmin(email) {
+      return email && SUPER_ADMIN_EMAILS.includes(email.trim().toLowerCase());
+    }
+
+    function parseEmailList(emailStr) {
+      if (!emailStr) return [];
+      return emailStr.toString().split(',').map(e => e.trim().toLowerCase()).filter(e => e !== '');
+    }
+
+    function normalizeEmailString(emailStr) {
+      return Array.from(new Set(parseEmailList(emailStr))).join(', ');
+    }
+
+    function toDDMMYYYY(val) {
+      if (!val) return '';
+      const trimmed = val.toString().trim();
+      const iso = trimmed.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (iso) return `${iso[3].padStart(2, '0')}/${iso[2].padStart(2, '0')}/${iso[1]}`;
+      const dmy = trimmed.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (dmy) return `${dmy[1].padStart(2, '0')}/${dmy[2].padStart(2, '0')}/${dmy[3]}`;
+      return trimmed;
+    }
+
+    function toInputISO(val) {
+      if (!val) return '';
+      const trimmed = val.toString().trim();
+      const iso = trimmed.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+      const dmy = trimmed.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    function getTodayDDMMYYYY() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildDefaultLeaveRules(leaveTypesList) {
+      const rules = {};
+      (leaveTypesList || DEFAULT_LEAVE_TYPES).forEach(l => {
+        if (l.includes('કેજયુઅલ') || l.includes('કેઝ્યુઅલ')) rules[l] = { mode: 'global', limit: 12 };
+        else if (l.includes('મરજીયાત') || l.includes('મરજિયાત')) rules[l] = { mode: 'global', limit: 2 };
+        else if (l.includes('B.L.O') || l.includes('BLO') || l.includes('વસ્તી ગણતરી')) rules[l] = { mode: 'individual', limit: 0 };
+        else rules[l] = { mode: 'unlimited', limit: 0 };
       });
+      return rules;
+    }
+
+    const ALL_MODAL_IDS = [
+      'superAdminSchoolModal', 'superAdminExpiryModal', 'backupRestoreModal',
+      'manageReportsModal', 'editLeaveReportModal', 'teacherFilterModal',
+      'leaveTypeFilterModal', 'monthFilterModal', 'yearFilterModal',
+      'slipSelectionModal', 'allDetailsExportModal', 'teacherModal', 'adminMasterSettingsModal'
+    ];
+    function openModalWithHistory(id) { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); history.pushState({ modalOpen: id }, ''); } }
+    function closeModalWithHistory(id) { const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); if (history.state?.modalOpen === id) history.back(); } }
+    window.addEventListener('popstate', () => ALL_MODAL_IDS.forEach(id => document.getElementById(id)?.classList.add('hidden')));
+    function openFilterModal(id) { openModalWithHistory(id); }
+    function closeFilterModal(id) { closeModalWithHistory(id); }
+    function closeSlipModal() { closeModalWithHistory('slipSelectionModal'); }
+    function closeAdminMasterSettingsModal() { closeModalWithHistory('adminMasterSettingsModal'); }
+    function closeAllDetailsExportModal() { closeModalWithHistory('allDetailsExportModal'); }
+
+    function initApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlDise = (urlParams.get('dise') || '').trim();
+      if (urlDise) { currentSchoolDise = urlDise; localStorage.setItem(STORAGE_KEY_DISE, urlDise); }
+      else { currentSchoolDise = localStorage.getItem(STORAGE_KEY_DISE) || DEFAULT_DISE_CODE; }
+
+      const gateBadge = document.getElementById('gateDiseBadge');
+      if (gateBadge && currentSchoolDise) { gateBadge.innerText = `DISE કોડ: ${currentSchoolDise}`; gateBadge.classList.remove('hidden'); }
+
+      const savedEmail = localStorage.getItem(STORAGE_KEY_EMAIL) || '';
+      const inp = document.getElementById('verifyEmailInput');
+      if (inp && savedEmail) inp.value = savedEmail;
+    }
+    window.addEventListener('DOMContentLoaded', initApp);
+
+    function handleVerifyEmailSubmit(e) {
+      e.preventDefault();
+      const emailVal = (document.getElementById('verifyEmailInput')?.value || '').trim().toLowerCase();
+      if (!emailVal) return;
+      currentUserEmail = emailVal;
+      loadData(true);
+    }
+
+    function logoutAndSwitchEmail() {
+      localStorage.removeItem(STORAGE_KEY_EMAIL);
+      currentUserEmail = ''; matchedTeacherName = ''; isAdminUser = false; isSuperAdminUser = false;
+      document.getElementById('appMainWrapper').classList.add('hidden');
+      document.getElementById('subscriptionBlockedGate').classList.add('hidden');
+      document.getElementById('emailVerificationGate').classList.remove('hidden');
+      document.getElementById('verifyErrorBox').classList.add('hidden');
+    }
+
+    async function ensureMasterSchoolsSeeded() {
+      const snap = await rtdb.ref('master_schools').once('value');
+      if (!snap.exists()) {
+        await rtdb.ref(`master_schools/${DEFAULT_DISE_CODE}`).set({
+          dise: DEFAULT_DISE_CODE,
+          schoolName: 'ઝાણું પ્રાથમિક શાળા',
+          adminEmails: 'ahm06zanu@gmail.com, thedppatel@gmail.com',
+          crc: 'કણભા',
+          taluka: 'દસ્ક્રોઇ',
+          district: 'અમદાવાદ',
+          mobile: '9033234525',
+          status: 'Active',
+          expiryIso: '2028-03-31',
+          expiryDisplay: '31/03/2028'
+        });
+      }
+      const freshSnap = await rtdb.ref('master_schools').once('value');
+      const obj = freshSnap.val() || {};
+      return Object.values(obj);
+    }
+
+    async function getOrInitSchoolDbRtdb(dise, schoolMeta) {
+      const ref = rtdb.ref(`school_dbs/${dise}`);
+      const snap = await ref.once('value');
+      if (snap.exists()) {
+        const data = snap.val() || {};
+        if (!Array.isArray(data.designations)) data.designations = data.designations ? Object.values(data.designations) : DEFAULT_DESIGNATIONS.slice();
+        if (!Array.isArray(data.leaveTypes)) data.leaveTypes = data.leaveTypes ? Object.values(data.leaveTypes) : DEFAULT_LEAVE_TYPES.slice();
+        if (!data.leaveRules) data.leaveRules = buildDefaultLeaveRules(data.leaveTypes);
+        if (!data.teacherProfiles) data.teacherProfiles = {};
+        if (!Array.isArray(data.individualQuotas)) data.individualQuotas = data.individualQuotas ? Object.values(data.individualQuotas) : [];
+        if (!Array.isArray(data.records)) data.records = data.records ? Object.values(data.records) : [];
+        return data;
+      }
+      const freshDb = {
+        dise: dise,
+        schoolName: schoolMeta.schoolName,
+        designations: DEFAULT_DESIGNATIONS.slice(),
+        leaveTypes: DEFAULT_LEAVE_TYPES.slice(),
+        leaveRules: buildDefaultLeaveRules(DEFAULT_LEAVE_TYPES),
+        teacherProfiles: {},
+        individualQuotas: [],
+        records: []
+      };
+      await ref.set(freshDb);
+      return freshDb;
+    }
+
+    async function saveSchoolDbRtdb(dise, dbObj) {
+      await rtdb.ref(`school_dbs/${dise}`).set(dbObj);
+    }
+
+    async function loadData(isFromGate) {
+      const btn = document.getElementById('btnVerifyEmail');
+      const errBox = document.getElementById('verifyErrorBox');
+      const origBtnHTML = btn ? btn.innerHTML : '';
+      if (isFromGate && btn) {
+        btn.disabled = true; btn.innerHTML = '<span>⏳</span><span>Realtime Database સાથે જોડાય છે...</span>';
+        if (errBox) errBox.classList.add('hidden');
+      }
+
+      try {
+        const superAdmin = isSuperAdmin(currentUserEmail);
+        const allSchools = await ensureMasterSchoolsSeeded();
+        let targetSchool = allSchools.find(s => s.dise === currentSchoolDise);
+
+        if (!targetSchool && !superAdmin) {
+          targetSchool = allSchools.find(s => parseEmailList(s.adminEmails).includes(currentUserEmail));
+          if (!targetSchool) {
+            for (const s of allSchools) {
+              const tmp = await getOrInitSchoolDbRtdb(s.dise, s);
+              const found = Object.keys(tmp.teacherProfiles || {}).some(nm => parseEmailList(tmp.teacherProfiles[nm].email).includes(currentUserEmail));
+              if (found) { targetSchool = s; break; }
+            }
+          }
+        }
+        if (!targetSchool && superAdmin) {
+          targetSchool = allSchools.find(s => s.dise === DEFAULT_DISE_CODE) || allSchools[0];
+        }
+
+        if (!targetSchool) throw new Error(`"${currentUserEmail}" કોઈપણ રજિસ્ટર શાળા સાથે લિંક નથી.`);
+
+        const todayIso = getTodayISO();
+        if (!superAdmin && (targetSchool.status !== 'Active' || (targetSchool.expiryIso && targetSchool.expiryIso < todayIso))) {
+          document.getElementById('emailVerificationGate').classList.add('hidden');
+          document.getElementById('appMainWrapper').classList.add('hidden');
+          document.getElementById('subscriptionBlockedGate').classList.remove('hidden');
+          document.getElementById('blockedSchoolTitle').innerText = targetSchool.schoolName;
+          document.getElementById('blockedSchoolMessage').innerText = 'શાળાનું સબસ્ક્રિપ્શન સમાપ્ત અથવા સ્થગિત છે. રીન્યુ કરવા સુપર એડમિનનો સંપર્ક કરો.';
+          document.getElementById('blockedDiseText').innerText = targetSchool.dise;
+          document.getElementById('blockedExpiryText').innerText = targetSchool.expiryDisplay;
+          if (btn) { btn.disabled = false; btn.innerHTML = origBtnHTML; }
+          return;
+        }
+
+        const isSchoolAdmin = superAdmin || parseEmailList(targetSchool.adminEmails).includes(currentUserEmail);
+        const db = await getOrInitSchoolDbRtdb(targetSchool.dise, targetSchool);
+        schoolDbDoc = db;
+        const profiles = db.teacherProfiles || {};
+
+        let foundTeacher = '';
+        let relieved = false;
+        Object.keys(profiles).forEach(tName => {
+          if (parseEmailList(profiles[tName].email).includes(currentUserEmail)) {
+            if (profiles[tName].status === 'કમી કરેલ') relieved = true;
+            else foundTeacher = tName.trim();
+          }
+        });
+
+        if (!isSchoolAdmin && relieved && !foundTeacher) throw new Error('તમારું નામ સક્રિય સ્ટાફ લિસ્ટમાંથી કમી કરવામાં આવ્યું છે.');
+        if (!isSchoolAdmin && !foundTeacher) throw new Error(`"${currentUserEmail}" આ શાળાના શિક્ષક લિસ્ટમાં રજિસ્ટર નથી.`);
+
+        localStorage.setItem(STORAGE_KEY_EMAIL, currentUserEmail);
+        localStorage.setItem(STORAGE_KEY_DISE, targetSchool.dise);
+        isSuperAdminUser = superAdmin;
+        isAdminUser = isSchoolAdmin;
+        matchedTeacherName = foundTeacher;
+        currentSchoolInfo = targetSchool;
+        currentSchoolDise = targetSchool.dise;
+        masterSchoolsList = superAdmin ? allSchools : [];
+
+        document.getElementById('emailVerificationGate').classList.add('hidden');
+        document.getElementById('subscriptionBlockedGate').classList.add('hidden');
+        document.getElementById('appMainWrapper').classList.remove('hidden');
+
+        document.getElementById('headerSchoolTitle').innerText = targetSchool.schoolName;
+        document.getElementById('headerDiseBadge').innerText = `DISE: ${targetSchool.dise}`;
+
+        teacherProfilesMap = profiles;
+        activeTeachersList = Object.keys(profiles).filter(nm => profiles[nm].status !== 'કમી કરેલ').sort((a, b) => a.localeCompare(b, 'gu'));
+        masterDesignationsList = db.designations;
+        masterLeaveTypesList = db.leaveTypes;
+        leaveRulesMap = db.leaveRules;
+        individualQuotasList = db.individualQuotas;
+
+        const histSet = new Set(Object.keys(profiles));
+        const ltSet = new Set(db.leaveTypes);
+        const yrSet = new Set();
+
+        allRecords = (db.records || []).filter(Boolean).map((r, idx) => {
+          const id = r.id || (idx + 1);
+          const isoDate = r.startDateIso || toInputISO(r.startDateDisplay);
+          const year = isoDate ? isoDate.substring(0, 4) : '';
+          const month = isoDate ? isoDate.substring(5, 7) : '';
+          if (year) yrSet.add(year);
+          if (r.teacher) histSet.add(r.teacher);
+          if (r.leaveType) ltSet.add(r.leaveType);
+
+          let acadStartYear = null, academicYear = '';
+          if (isoDate && isoDate.length >= 7) {
+            const y = parseInt(isoDate.substring(0, 4)), m = parseInt(isoDate.substring(5, 7));
+            acadStartYear = (m >= 6) ? y : (y - 1);
+            academicYear = `${acadStartYear}-${acadStartYear + 1}`;
+          }
+
+          return {
+            ...r, id, startDateIso: isoDate, year, month, acadStartYear, academicYear,
+            days: parseFloat(r.days) || 0,
+            fullRow: {
+              'Timestamp': r.timestamp || r.reportDate || r.startDateDisplay,
+              'Email address': r.email || '',
+              'શિક્ષકશ્રીનું નામ': r.teacher || '',
+              'હોદ્દો': r.designation || 'આ. શિ.',
+              'સંબોધન': r.salutation || 'માનનીય આચાર્યશ્રી',
+              'શાળાનું નામ': r.school || targetSchool.schoolName,
+              'રિપોર્ટ ભર્યા તારીખ': r.reportDate || r.startDateDisplay,
+              'રજાનો પ્રકાર': r.leaveType || '',
+              'રજા માંગવાનું કારણ': r.reason || '',
+              'રજા શરૂ થયા તારીખ': r.startDateDisplay || '',
+              'કયા સુધી ? તારીખ': r.endDateDisplay || r.startDateDisplay || '',
+              'કુલ કેટલા દિવસ રજા': r.days || 0,
+              'વર્ગ સંચાલન કરનાર શિક્ષક': r.substituteTeacher || r.teacher || ''
+            }
+          };
+        });
+
+        allHistoricalTeachersList = Array.from(histSet).sort((a, b) => a.localeCompare(b, 'gu'));
+        allLeaveTypesList = Array.from(ltSet).sort((a, b) => a.localeCompare(b, 'gu'));
+        allYearsList = Array.from(yrSet).sort().reverse();
+        quotaUsageLedgerList = allRecords.map(r => ({ id: r.id, teacher: r.teacher, leaveType: r.leaveType, startDateIso: r.startDateIso, days: r.days }));
+
+        document.getElementById('loggedInUserBadge').innerText = (isSuperAdminUser ? '🛡️ ' : (isAdminUser ? '👑 ' : '👤 ')) + (matchedTeacherName || currentUserEmail);
+
+        if (isSuperAdminUser) {
+          document.getElementById('tabBtnSuperAdmin').classList.remove('hidden');
+          document.getElementById('tabBtnAdmin').classList.remove('hidden');
+          renderMasterSchoolsTable();
+          switchMainTab('superadmin');
+        } else if (isAdminUser) {
+          document.getElementById('tabBtnSuperAdmin').classList.add('hidden');
+          document.getElementById('tabBtnAdmin').classList.remove('hidden');
+          switchMainTab('admin');
+        } else {
+          document.getElementById('tabBtnSuperAdmin').classList.add('hidden');
+          document.getElementById('tabBtnAdmin').classList.add('hidden');
+          switchMainTab('teacher');
+        }
+
+        setupLeaveEntryForm();
+        setupMyLeavesSection();
+        if (isAdminUser) setupAdminDashboard();
+      } catch (err) {
+        if (errBox) { errBox.innerText = '❌ ' + (err.message || err); errBox.classList.remove('hidden'); }
+        else alert(err.message || err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origBtnHTML; }
+      }
+    }
+
+    function switchMainTab(tabName) {
+      const activeCls = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-sm transition flex items-center gap-2';
+      const inactiveCls = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-2';
+
+      document.getElementById('superAdminPortalView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+      document.getElementById('teacherPortalView').classList.add('hidden');
+
+      if (isSuperAdminUser) document.getElementById('tabBtnSuperAdmin').className = inactiveCls;
+      if (isAdminUser) document.getElementById('tabBtnAdmin').className = inactiveCls;
+      document.getElementById('tabBtnTeacher').className = inactiveCls;
+
+      if (tabName === 'superadmin' && isSuperAdminUser) {
+        document.getElementById('superAdminPortalView').classList.remove('hidden');
+        document.getElementById('tabBtnSuperAdmin').className = activeCls;
+      } else if (tabName === 'admin' && isAdminUser) {
+        document.getElementById('adminDashboardView').classList.remove('hidden');
+        document.getElementById('tabBtnAdmin').className = activeCls;
+      } else {
+        document.getElementById('teacherPortalView').classList.remove('hidden');
+        document.getElementById('tabBtnTeacher').className = activeCls;
+        onFormTeacherChange();
+      }
+    }
+
+    function getProfileForTeacher(teacherName) {
+      if (!teacherName || !teacherProfilesMap) return null;
+      const cleanTarget = teacherName.toString().normalize('NFC').trim();
+      if (teacherProfilesMap[cleanTarget]) return teacherProfilesMap[cleanTarget];
+      const foundKey = Object.keys(teacherProfilesMap).find(k => k.toString().normalize('NFC').trim().toLowerCase() === cleanTarget.toLowerCase());
+      return foundKey ? teacherProfilesMap[foundKey] : null;
+    }
+
+    function setSelectValueEnsureOption(selectEl, val) {
+      if (!selectEl || !val) return;
+      const cleanVal = val.toString().normalize('NFC').trim();
+      let matchedOpt = Array.from(selectEl.options).find(opt => opt.value.toString().normalize('NFC').trim() === cleanVal);
+      if (!matchedOpt) {
+        matchedOpt = document.createElement('option');
+        matchedOpt.value = cleanVal; matchedOpt.text = cleanVal;
+        selectEl.add(matchedOpt);
+      }
+      selectEl.value = matchedOpt.value;
+      matchedOpt.selected = true;
+    }
+
+    function applyTeacherProfileToForm(teacherName) {
+      const prof = getProfileForTeacher(teacherName);
+      if (!prof) return;
+      if (prof.designation) setSelectValueEnsureOption(document.getElementById('formDesignation'), prof.designation);
+      if (prof.salutation) setSelectValueEnsureOption(document.getElementById('formSalutation'), prof.salutation);
+      if (prof.school) document.getElementById('formSchoolName').value = prof.school.trim();
+    }
+
+    function setupLeaveEntryForm() {
+      document.getElementById('teacherFormEmailLabel').innerText = currentUserEmail;
+      if (currentSchoolInfo?.schoolName) document.getElementById('formSchoolName').value = currentSchoolInfo.schoolName;
+
+      const desigSel = document.getElementById('formDesignation');
+      desigSel.innerHTML = '';
+      masterDesignationsList.forEach(d => desigSel.innerHTML += `<option value="${d}">${d}</option>`);
+
+      const leaveSel = document.getElementById('formLeaveType');
+      leaveSel.innerHTML = '<option value="">-- રજાનો પ્રકાર પસંદ કરો --</option>';
+      masterLeaveTypesList.forEach(lt => leaveSel.innerHTML += `<option value="${lt}">${lt}</option>`);
+
+      const tSelect = document.getElementById('formTeacherName');
+      const subSelect = document.getElementById('formSubstituteTeacher');
+      tSelect.innerHTML = '<option value="">-- શિક્ષકશ્રીનું નામ પસંદ કરો --</option>';
+      subSelect.innerHTML = '<option value="">-- શિક્ષક પસંદ કરો --</option>';
+      activeTeachersList.forEach(t => {
+        tSelect.innerHTML += `<option value="${t}">${t}</option>`;
+        subSelect.innerHTML += `<option value="${t}">${t}</option>`;
+      });
+
+      if (matchedTeacherName) setSelectValueEnsureOption(tSelect, matchedTeacherName);
+
+      const todayIso = getTodayISO();
+      if (!document.getElementById('formReportDate').value) document.getElementById('formReportDate').value = todayIso;
+      if (!document.getElementById('formStartDate').value) document.getElementById('formStartDate').value = todayIso;
+      if (!document.getElementById('formEndDate').value) document.getElementById('formEndDate').value = todayIso;
+      if (!document.getElementById('formTotalDays').value) document.getElementById('formTotalDays').value = 1;
+
+      onFormTeacherChange();
+    }
+
+    function onFormTeacherChange() {
+      const selectedName = document.getElementById('formTeacherName')?.value.trim() || '';
+      if (selectedName) applyTeacherProfileToForm(selectedName);
+      evaluateLiveLeaveQuota();
+    }
+
+    function calculateFormLeaveDays() {
+      const sVal = document.getElementById('formStartDate').value;
+      const eVal = document.getElementById('formEndDate').value;
+      const daysInp = document.getElementById('formTotalDays');
+      if (sVal && eVal && daysInp) {
+        if (eVal < sVal) { document.getElementById('formEndDate').value = sVal; daysInp.value = 1; evaluateLiveLeaveQuota(); return; }
+        const diffDays = Math.round((new Date(eVal) - new Date(sVal)) / 86400000) + 1;
+        daysInp.value = diffDays > 0 ? diffDays : 1;
+      }
+      evaluateLiveLeaveQuota();
+    }
+
+    function setHalfDayLeave() {
+      const sVal = document.getElementById('formStartDate').value;
+      if (sVal) document.getElementById('formEndDate').value = sVal;
+      document.getElementById('formTotalDays').value = 0.5;
+      evaluateLiveLeaveQuota();
+    }
+
+    function setQuickReason(txt) { document.getElementById('formReason').value = txt; }
+
+    function evaluateLiveLeaveQuota() {
+      const teacher = document.getElementById('formTeacherName')?.value.trim() || '';
+      const leaveType = document.getElementById('formLeaveType')?.value.trim() || '';
+      const startDate = document.getElementById('formStartDate')?.value || '';
+      const endDate = document.getElementById('formEndDate')?.value || startDate;
+      const reqDays = parseFloat(document.getElementById('formTotalDays')?.value) || 0;
+      const box = document.getElementById('liveQuotaStatusBox');
+      const submitBtn = document.getElementById('btnSubmitLeaveForm');
+
+      if (!teacher || !leaveType || !startDate) {
+        box.classList.add('hidden'); submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed'); return;
+      }
+
+      const rule = leaveRulesMap[leaveType] || { mode: 'unlimited', limit: 0 };
+      box.classList.remove('hidden');
+
+      if (rule.mode === 'unlimited') {
+        const totalUsed = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType).reduce((s, q) => s + q.days, 0);
+        box.className = 'rounded-2xl p-3.5 border bg-sky-50 border-sky-200 text-sky-900';
+        box.innerHTML = `<div class="font-bold">ℹ️ ${leaveType} — કોઈ વાર્ષિક મર્યાદા નથી</div><div class="mt-1 text-xs">અત્યાર સુધી ભોગવેલ: <strong class="roboto-font">${totalUsed}</strong> દિવસ.</div>`;
+        submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else if (rule.mode === 'global') {
+        const limit = parseFloat(rule.limit) || 0;
+        const [y, m] = startDate.split('-').map(Number);
+        const acadStartY = (m >= 6) ? y : (y - 1);
+        const acadStartIso = `${acadStartY}-06-01`, acadEndIso = `${acadStartY + 1}-05-31`;
+        const used = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType && q.startDateIso >= acadStartIso && q.startDateIso <= acadEndIso).reduce((s, q) => s + q.days, 0);
+        const rem = limit - used;
+        if ((used + reqDays) > limit) {
+          box.className = 'rounded-2xl p-3.5 border bg-rose-50 border-rose-200 text-rose-900';
+          box.innerHTML = `<div class="font-bold">⚠️ રજા મર્યાદા પૂર્ણ!</div><div class="mt-1 text-xs">મર્યાદા: <strong>${limit}</strong> | ભોગવેલ: <strong>${used}</strong> | બાકી: <strong>${Math.max(0, rem)}</strong> દિવસ. સબમિટ થઈ શકશે નહીં!</div>`;
+          submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          box.className = 'rounded-2xl p-3.5 border bg-teal-50 border-teal-200 text-teal-900';
+          box.innerHTML = `<div class="font-bold">✅ રજા બેલેન્સ ઉપલબ્ધ (${acadStartY}-${acadStartY+1})</div><div class="mt-1 text-xs">મર્યાદા: <strong>${limit}</strong> | ભોગવેલ: <strong>${used}</strong> | હાલ બાકી: <strong>${rem}</strong> | આ રજા પછી બાકી: <strong>${rem - reqDays}</strong> દિવસ.</div>`;
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      } else if (rule.mode === 'individual') {
+        const matching = individualQuotasList.filter(q => q.teacher === teacher && q.leaveType === leaveType);
+        if (matching.length === 0) {
+          box.className = 'rounded-2xl p-3.5 border bg-rose-50 border-rose-200 text-rose-900';
+          box.innerHTML = `<div class="font-bold">⚠️ ખાસ ફાળવણી મળેલ નથી</div><div class="mt-1 text-xs">આ શિક્ષકના ખાતામાં ${leaveType} જમા નથી.</div>`;
+          submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed'); return;
+        }
+        const validQ = matching.find(q => startDate >= q.startDate && endDate <= q.endDate);
+        if (!validQ) {
+          box.className = 'rounded-2xl p-3.5 border bg-amber-50 border-amber-200 text-amber-950';
+          box.innerHTML = `<div class="font-bold">⚠️ પસંદ કરેલ તારીખ માન્ય સમયગાળા બહાર છે</div>`;
+          submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed'); return;
+        }
+        const usedInP = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType && q.startDateIso >= validQ.startDate && q.startDateIso <= validQ.endDate).reduce((s, q) => s + q.days, 0);
+        const remInd = validQ.days - usedInP;
+        if ((usedInP + reqDays) > validQ.days) {
+          box.className = 'rounded-2xl p-3.5 border bg-rose-50 border-rose-200 text-rose-900';
+          box.innerHTML = `<div class="font-bold">⚠️ ફાળવેલ મર્યાદા પૂર્ણ</div><div class="mt-1 text-xs">મળેલ: <strong>${validQ.days}</strong> | ભોગવેલ: <strong>${usedInP}</strong> | બાકી: <strong>${Math.max(0, remInd)}</strong> દિવસ.</div>`;
+          submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          box.className = 'rounded-2xl p-3.5 border bg-teal-50 border-teal-200 text-teal-900';
+          box.innerHTML = `<div class="font-bold">✅ પ્રમાણપત્ર ક્વોટા ઉપલબ્ધ</div><div class="mt-1 text-xs">ફાળવેલ: <strong>${validQ.days}</strong> | ભોગવેલ: <strong>${usedInP}</strong> | બાકી: <strong>${remInd}</strong> દિવસ.</div>`;
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+    }
+
+    function resetLeaveEntryForm() {
+      setTimeout(() => {
+        setupLeaveEntryForm();
+        document.getElementById('formLeaveType').value = '';
+        document.getElementById('formReason').value = '';
+        document.getElementById('formSubstituteTeacher').value = '';
+        const t = getTodayISO();
+        document.getElementById('formReportDate').value = t;
+        document.getElementById('formStartDate').value = t;
+        document.getElementById('formEndDate').value = t;
+        document.getElementById('formTotalDays').value = 1;
+        evaluateLiveLeaveQuota();
+      }, 10);
+    }
+
+    async function handleLeaveFormSubmit(e) {
+      e.preventDefault();
+      const teacherName = document.getElementById('formTeacherName').value;
+      if (!teacherName) { alert('નામ પસંદ કરો.'); return; }
+
+      const startDateIso = document.getElementById('formStartDate').value;
+      const endDateIso = document.getElementById('formEndDate').value;
+      const reportDateIso = document.getElementById('formReportDate').value;
+      const days = parseFloat(document.getElementById('formTotalDays').value) || 0;
+
+      const btn = document.getElementById('btnSubmitLeaveForm');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '<span>⏳</span><span>Realtime Database પર સેવ થાય છે...</span>';
+
+      try {
+        const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+        const nextId = db.records.length > 0 ? Math.max(...db.records.map((x, i) => x.id || (i + 1))) + 1 : 1;
+
+        db.records.push({
+          id: nextId,
+          timestamp: getTodayDDMMYYYY(),
+          email: currentUserEmail,
+          teacher: teacherName,
+          designation: document.getElementById('formDesignation').value,
+          salutation: document.getElementById('formSalutation').value,
+          school: document.getElementById('formSchoolName').value,
+          reportDate: toDDMMYYYY(reportDateIso),
+          leaveType: document.getElementById('formLeaveType').value,
+          days: days,
+          startDateIso: startDateIso,
+          startDateDisplay: toDDMMYYYY(startDateIso),
+          endDateDisplay: toDDMMYYYY(endDateIso),
+          reason: document.getElementById('formReason').value,
+          substituteTeacher: document.getElementById('formSubstituteTeacher').value
+        });
+
+        await saveSchoolDbRtdb(currentSchoolDise, db);
+        alert(`✅ ${teacherName} નો રજા રિપોર્ટ સફળતાપૂર્વક સેવ થઈ ગયો છે!`);
+        resetLeaveEntryForm();
+        await loadData(false);
+      } catch (err) {
+        alert('ભૂલ આવી: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerHTML = origHTML;
+      }
+    }
+
+    function setupMyLeavesSection() {
+      const today = new Date();
+      const curAcadYear = (today.getMonth() + 1 >= 6) ? today.getFullYear() : (today.getFullYear() - 1);
+      const myAcadSelect = document.getElementById('myAcademicYearSelect');
+      myAcadSelect.innerHTML = '';
+      const setY = new Set([curAcadYear, ...allRecords.map(r => r.acadStartYear).filter(Boolean)]);
+      Array.from(setY).sort((a, b) => b - a).forEach(y => myAcadSelect.innerHTML += `<option value="${y}" ${y === curAcadYear ? 'selected' : ''}>${y}-${y+1}</option>`);
+      myAcadSelect.innerHTML += `<option value="all">તમામ વર્ષ</option>`;
+
+      document.getElementById('myStartDateFilter').value = `${curAcadYear}-06-01`;
+      document.getElementById('myEndDateFilter').value = `${curAcadYear + 1}-05-31`;
+
+      const typeFilter = document.getElementById('myLeaveTypeFilter');
+      typeFilter.innerHTML = '<option value="">તમામ રજા પ્રકાર</option>';
+      Array.from(new Set([...allLeaveTypesList, ...masterLeaveTypesList])).sort((a, b) => a.localeCompare(b, 'gu')).forEach(lt => typeFilter.innerHTML += `<option value="${lt}">${lt}</option>`);
+
+      applyMyLeavesFilters();
+    }
+
+    function onMyAcademicYearChange() {
+      const val = document.getElementById('myAcademicYearSelect').value;
+      if (val === 'all') { document.getElementById('myStartDateFilter').value = ''; document.getElementById('myEndDateFilter').value = ''; }
+      else { const y = parseInt(val); document.getElementById('myStartDateFilter').value = `${y}-06-01`; document.getElementById('myEndDateFilter').value = `${y + 1}-05-31`; }
+      applyMyLeavesFilters();
+    }
+
+    function applyMySession(term) {
+      let y = parseInt(document.getElementById('myAcademicYearSelect').value);
+      if (isNaN(y)) y = (new Date().getMonth() + 1 >= 6) ? new Date().getFullYear() : (new Date().getFullYear() - 1);
+      if (term === 'annual') { document.getElementById('myStartDateFilter').value = `${y}-06-01`; document.getElementById('myEndDateFilter').value = `${y + 1}-05-31`; }
+      else if (term === 'term1') { document.getElementById('myStartDateFilter').value = `${y}-06-01`; document.getElementById('myEndDateFilter').value = `${y}-11-30`; }
+      else if (term === 'term2') { document.getElementById('myStartDateFilter').value = `${y}-12-01`; document.getElementById('myEndDateFilter').value = `${y + 1}-05-31`; }
+      applyMyLeavesFilters();
+    }
+
+    function applyMyCurrentMonth() {
+      const now = new Date(), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+      document.getElementById('myStartDateFilter').value = `${y}-${m}-01`;
+      document.getElementById('myEndDateFilter').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
+      applyMyLeavesFilters();
+    }
+
+    function resetMyLeavesFilters() {
+      document.getElementById('myAcademicYearSelect').value = 'all';
+      document.getElementById('myStartDateFilter').value = '';
+      document.getElementById('myEndDateFilter').value = '';
+      document.getElementById('myLeaveTypeFilter').value = '';
+      applyMyLeavesFilters();
+    }
+
+    function applyMyLeavesFilters() {
+      const sD = document.getElementById('myStartDateFilter').value;
+      const eD = document.getElementById('myEndDateFilter').value;
+      const lType = document.getElementById('myLeaveTypeFilter').value;
+
+      myFilteredRecords = !matchedTeacherName ? [] : allRecords.filter(r => {
+        if (r.teacher !== matchedTeacherName) return false;
+        if (sD && (!r.startDateIso || r.startDateIso < sD)) return false;
+        if (eD && (!r.startDateIso || r.startDateIso > eD)) return false;
+        if (lType && r.leaveType !== lType) return false;
+        return true;
+      });
+
+      // સૌથી નવી રજા સૌથી ઉપર રહે તે મુજબ સૉર્ટિંગ
+      myFilteredRecords.sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
+
+      document.getElementById('myLeavesSubtitle').innerText = !matchedTeacherName
+        ? `આ ઈમેલ (${currentUserEmail}) સામે શિક્ષક લિસ્ટમાં કોઈ નામ લિંક નથી.`
+        : `શિક્ષકશ્રી: ${matchedTeacherName} (${currentUserEmail}) ની ભોગવેલ રજાઓની વિગત`;
+
+      const totalDays = myFilteredRecords.reduce((s, r) => s + r.days, 0);
+      document.getElementById('myLeavesCountBadge').innerText = `${myFilteredRecords.length} અરજીઓ • ${totalDays} દિવસ`;
+
+      const cardsBox = document.getElementById('myLeaveCategoryCards');
+      cardsBox.innerHTML = '';
+      const typeTotals = {};
+      myFilteredRecords.forEach(r => typeTotals[r.leaveType] = (typeTotals[r.leaveType] || 0) + r.days);
+      const colors = ['bg-sky-50 border-sky-200 text-sky-900', 'bg-emerald-50 border-emerald-200 text-emerald-900', 'bg-amber-50 border-amber-200 text-amber-900', 'bg-purple-50 border-purple-200 text-purple-900'];
+      const keys = Object.keys(typeTotals);
+      if (keys.length === 0) cardsBox.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-2">કોઈ રજા નોંધાયેલ નથી.</div>';
+      else keys.forEach((k, idx) => cardsBox.innerHTML += `<div class="${colors[idx % colors.length]} border rounded-2xl p-3 text-center"><div class="text-xl font-bold roboto-font">${typeTotals[k]}</div><div class="text-xs font-bold mt-0.5 truncate">${k}</div></div>`);
+
+      const tbody = document.getElementById('myLeavesTableBody');
+      if (myFilteredRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 text-xs">કોઈ રજા રિપોર્ટ મળ્યો નથી.</td></tr>';
+      } else {
+        tbody.innerHTML = myFilteredRecords.map((r, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 text-center num-font font-semibold text-slate-600">${idx + 1}</td>
+            <td class="p-2.5 num-font font-medium whitespace-nowrap">${r.startDateDisplay}</td>
+            <td class="p-2.5 num-font font-medium whitespace-nowrap">${r.endDateDisplay}</td>
+            <td class="p-2.5 font-bold text-indigo-900">${r.leaveType}</td>
+            <td class="p-2.5 text-center num-font font-bold">${r.days}</td>
+            <td class="p-2.5 text-slate-600">${r.reason}</td>
+            <td class="p-2.5 text-slate-700 whitespace-nowrap">${r.substituteTeacher}</td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <button type="button" onclick="printSingleRecordSlip(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold mr-1">🖨️ પ્રિન્ટ</button>
+              <button type="button" onclick="shareSingleRecordSlipWhatsApp(${r.id})" class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold">📱 શેર</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openSlipModal() {
+      const container = document.getElementById('slipsListContainer');
+      container.innerHTML = '';
+      if (currentFilteredRecords.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">કોઈ રજા અરજીઓ મળી નથી.</div>';
+      } else {
+        const sortedSlips = [...currentFilteredRecords].sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
+        sortedSlips.forEach((r, idx) => {
+          const slipId = r.id !== undefined ? r.id : (idx + 1);
+          container.innerHTML += `
+            <label class="flex items-start justify-between p-3 rounded-2xl border border-slate-200/80 hover:bg-orange-50/50 cursor-pointer gap-2">
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <input type="checkbox" name="slipRowSelect" value="${slipId}" checked onchange="updateSelectedSlipCount()" class="w-4 h-4 mt-0.5 rounded text-orange-600">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 text-xs sm:text-sm truncate">${r.teacher}</div>
+                  <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span class="px-2 py-0.5 bg-orange-100 text-orange-800 font-bold rounded-md">${r.leaveType}</span>
+                    <span>•</span><span class="text-slate-600 truncate">કારણ: ${r.reason}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right whitespace-nowrap pl-2">
+                <div class="num-font font-bold text-indigo-950 text-xs sm:text-sm">${r.startDateDisplay} થી ${r.endDateDisplay}</div>
+                <div class="text-[11px] font-bold text-orange-700 roboto-font mt-0.5">કુલ ${r.days} દિવસ</div>
+              </div>
+            </label>
+          `;
+        });
+      }
+      updateSelectedSlipCount();
+      document.getElementById('selectAllSlipsCheck').checked = true;
+      openModalWithHistory('slipSelectionModal');
+    }
+
+    function toggleSelectAllSlips(status) { document.querySelectorAll('input[name="slipRowSelect"]').forEach(c => c.checked = status); updateSelectedSlipCount(); }
+    function updateSelectedSlipCount() { document.getElementById('selectedSlipsCountBadge').innerText = `${document.querySelectorAll('input[name="slipRowSelect"]:checked').length} રિપોર્ટ`; }
+
+    function getTeacherRunningLeaveStats(targetRecord) {
+      const teacherRecords = allRecords.filter(r => r.teacher === targetRecord.teacher)
+        .sort((a, b) => (a.startDateIso || '').localeCompare(b.startDateIso || '') || ((a.id || 0) - (b.id || 0)));
+      const stats = {};
+      for (const r of teacherRecords) {
+        if (r.leaveType) stats[r.leaveType] = (stats[r.leaveType] || 0) + (r.days || 0);
+        if (r.id === targetRecord.id) break;
+      }
+      return stats;
+    }
+
+    function generateSingleSlipHTML(record) {
+      const stats = getTeacherRunningLeaveStats(record);
+      const statsKeys = Object.keys(stats);
+      const statsHTML = statsKeys.length > 0
+        ? statsKeys.map(k => `<div>${k} : <span class="num-font font-bold text-slate-900">${stats[k]}</span></div>`).join('')
+        : `<div>${record.leaveType} : <span class="num-font font-bold text-slate-900">${record.days}</span></div>`;
+      const talukaDist = currentSchoolInfo?.taluka ? `તા. ${currentSchoolInfo.taluka}, જિ. ${currentSchoolInfo.district || ''}` : '';
+
+      return `
+        <div class="leave-slip-box" style="border: 2px solid #000; padding: 16px 20px; background: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="slip-title" style="font-size: 16px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 6px;">રજા રિપોર્ટ</div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 4px;">
+              <div class="slip-text-sm"><div>પ્રતિ,</div><div>માનનીય આચાર્યશ્રી,</div><div>${record.school}</div></div>
+              <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${record.school}</div><div>તારીખ: <span class="num-font">${record.reportDate || record.startDateDisplay}</span></div></div>
+            </div>
+          </div>
+          <div class="slip-text-body" style="margin: 8px 0;">
+            <div style="margin-bottom: 5px;"><strong>વિષય:</strong> <span class="num-font">${record.days}</span> દિવસની <strong>${record.leaveType}</strong> મેળવવા બાબત.</div>
+            <div style="text-align: justify; line-height: 1.55; text-indent: 36px;">સવિનય જણાવવાનું કે મારી <strong>તારીખ: <span class="num-font">${record.startDateDisplay}</span> થી તારીખ: <span class="num-font">${record.endDateDisplay}</span> સુધીની કુલ <span class="num-font">${record.days}</span> દિવસની ${record.leaveType}</strong> મંજૂર કરવા નમ્ર વિનંતી. મારે આ રજા ${record.reason} લેવાની છે.</div>
+          </div>
+          <div class="slip-text-sm" style="font-weight: 600; border-top: 1px dotted #94a3b8; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 16px;">${statsHTML}</div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;" class="slip-text-sm">
+            <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">વર્ગ સંચાલન</div><div>${record.substituteTeacher}</div></div>
+            <div style="text-align: center; width: 38%;"><div style="font-weight: bold;">આચાર્યશ્રી</div><div style="font-size: 8pt;">${record.school}</div><div style="font-size: 8pt;">${talukaDist}</div></div>
+            <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">આપનો વિશ્વાસુ</div><div>${record.teacher}</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAndDirectPrintSlips() {
+      const checkedBoxes = document.querySelectorAll('input[name="slipRowSelect"]:checked');
+      if (checkedBoxes.length === 0) { alert('ઓછામાં ઓછો એક રજા રિપોર્ટ પસંદ કરો.'); return; }
+
+      const selectedIds = Array.from(checkedBoxes).map(c => parseInt(c.value));
+      const selectedRecords = currentFilteredRecords
+        .filter((r, idx) => selectedIds.includes(r.id !== undefined ? r.id : (idx + 1)))
+        .sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
+
+      const pos = document.querySelector('input[name="slipPrintPos"]:checked')?.value || 'auto';
+      const container = document.getElementById('slipsPrintContainer');
+      container.innerHTML = '';
+      const placeholderHTML = `<div class="slip-placeholder"></div>`;
+
+      if (selectedRecords.length === 1 && pos !== 'auto') {
+        const slipHTML = generateSingleSlipHTML(selectedRecords[0]);
+        let pageHTML = '<div class="a4-print-page">';
+        if (pos === 'top') pageHTML += slipHTML + placeholderHTML + placeholderHTML;
+        else if (pos === 'center') pageHTML += placeholderHTML + slipHTML + placeholderHTML;
+        else pageHTML += placeholderHTML + placeholderHTML + slipHTML;
+        pageHTML += '</div>';
+        container.innerHTML = pageHTML;
+      } else if (selectedRecords.length === 2 && pos === 'bottom') {
+        container.innerHTML = `<div class="a4-print-page">${placeholderHTML}${generateSingleSlipHTML(selectedRecords[0])}${generateSingleSlipHTML(selectedRecords[1])}</div>`;
+      } else {
+        for (let i = 0; i < selectedRecords.length; i += 3) {
+          let pageHTML = '<div class="a4-print-page">';
+          pageHTML += generateSingleSlipHTML(selectedRecords[i]);
+          pageHTML += (i + 1 < selectedRecords.length) ? generateSingleSlipHTML(selectedRecords[i + 1]) : placeholderHTML;
+          pageHTML += (i + 2 < selectedRecords.length) ? generateSingleSlipHTML(selectedRecords[i + 2]) : placeholderHTML;
+          pageHTML += '</div>';
+          container.innerHTML += pageHTML;
+        }
+      }
+
+      closeSlipModal();
+      document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 5mm 8mm !important; } }`;
+      document.body.classList.remove('printing-summary');
+      document.body.classList.add('printing-slips');
+      container.classList.remove('hidden');
+      window.print();
+      setTimeout(() => { container.classList.add('hidden'); document.body.classList.remove('printing-slips'); }, 1000);
+    }
+
+    async function shareSelectedSlipsWhatsApp() {
+      const checkedBoxes = document.querySelectorAll('input[name="slipRowSelect"]:checked');
+      if (checkedBoxes.length === 0) { alert('ઓછામાં ઓછો એક રજા રિપોર્ટ પસંદ કરો.'); return; }
+      const selectedIds = Array.from(checkedBoxes).map(c => parseInt(c.value));
+      const selectedRecords = currentFilteredRecords
+        .filter((r, idx) => selectedIds.includes(r.id !== undefined ? r.id : (idx + 1)))
+        .sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
+      await generateAndShareSlipsImage(selectedRecords, document.getElementById('btnShareSlipsWhatsApp'));
+    }
+
+    function printSingleRecordSlip(recordId) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (!rec) return;
+      const container = document.getElementById('slipsPrintContainer');
+      const ph = `<div class="slip-placeholder"></div>`;
+      container.innerHTML = `<div class="a4-print-page">${generateSingleSlipHTML(rec)}${ph}${ph}</div>`;
+      document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 5mm 8mm !important; } }`;
+      document.body.classList.remove('printing-summary');
+      document.body.classList.add('printing-slips');
+      container.classList.remove('hidden');
+      window.print();
+      setTimeout(() => { container.classList.add('hidden'); document.body.classList.remove('printing-slips'); }, 1000);
+    }
+
+    async function shareSingleRecordSlipWhatsApp(recordId) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (rec) await generateAndShareSlipsImage([rec], null);
+    }
+
+    async function generateAndShareSlipsImage(recordsList, btn) {
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.innerHTML = `<span>⏳</span><span>ફોટો બને છે...</span>`; btn.disabled = true; }
+      try {
+        const cap = document.createElement('div');
+        cap.style.cssText = 'width:750px;position:fixed;left:-9999px;top:-9999px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:16px;';
+        recordsList.forEach(r => {
+          const w = document.createElement('div'); w.innerHTML = generateSingleSlipHTML(r);
+          const box = w.firstElementChild; if (box) { box.style.height = 'auto'; box.style.minHeight = '82mm'; box.style.maxHeight = 'none'; }
+          cap.appendChild(box || w);
+        });
+        document.body.appendChild(cap);
+        const canvas = await html2canvas(cap, { scale: 2, useCORS: true, backgroundColor: '#fff' });
+        document.body.removeChild(cap);
+        canvas.toBlob(async (blob) => {
+          if (btn) { btn.innerHTML = orig; btn.disabled = false; }
+          if (!blob) return;
+          const file = new File([blob], `રજા_સ્લિપ_${getTodayDDMMYYYY().replace(/\//g, '-')}.png`, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'રજા રિપોર્ટ સ્લિપ' });
+          else downloadBlobFile(blob, file.name);
+        }, 'image/png');
+      } catch (e) { if (btn) { btn.innerHTML = orig; btn.disabled = false; } }
+    }
+
+    function setupAdminDashboard() {
+      const today = new Date();
+      const curAcadYear = (today.getMonth() + 1 >= 6) ? today.getFullYear() : (today.getFullYear() - 1);
+      const acadSelect = document.getElementById('academicYearSelect');
+      acadSelect.innerHTML = '';
+      const setY = new Set([curAcadYear, ...allRecords.map(r => r.acadStartYear).filter(Boolean)]);
+      Array.from(setY).sort((a, b) => b - a).forEach(y => acadSelect.innerHTML += `<option value="${y}" ${y === curAcadYear ? 'selected' : ''}>${y}-${y+1}</option>`);
+      acadSelect.innerHTML += `<option value="all">તમામ વર્ષ</option>`;
+
+      document.getElementById('startDateFilter').value = `${curAcadYear}-06-01`;
+      document.getElementById('endDateFilter').value = `${curAcadYear + 1}-05-31`;
+
+      document.getElementById('teacherCheckboxList').innerHTML = allHistoricalTeachersList.map(t => `<label class="flex items-center gap-3 p-3 hover:bg-orange-50/65 cursor-pointer"><input type="checkbox" name="teacherCheck" value="${t}" checked onchange="applyFilters()" class="w-4 h-4 rounded"><span class="text-xs font-semibold">${t}</span></label>`).join('');
+      document.getElementById('leaveTypeCheckboxList').innerHTML = allLeaveTypesList.map(lt => `<label class="flex items-center gap-3 p-3 hover:bg-orange-50/65 cursor-pointer"><input type="checkbox" name="typeCheck" value="${lt}" checked onchange="applyFilters()" class="w-4 h-4 rounded"><span class="text-xs font-semibold">${lt}</span></label>`).join('');
+      document.getElementById('monthCheckboxList').innerHTML = monthNames.map(m => `<label class="flex items-center gap-2.5 p-3 rounded-2xl border bg-white cursor-pointer"><input type="checkbox" name="monthCheck" value="${m.id}" checked onchange="applyFilters()" class="w-4 h-4 rounded"><span class="text-xs font-semibold">${m.name}</span></label>`).join('');
+      document.getElementById('yearCheckboxList').innerHTML = allYearsList.map(y => `<label class="flex items-center gap-3 p-3 hover:bg-orange-50/65 cursor-pointer"><input type="checkbox" name="yearCheck" value="${y}" checked onchange="applyFilters()" class="w-4 h-4 rounded"><span class="text-sm font-semibold roboto-font">${y}</span></label>`).join('');
+
+      document.getElementById('modalSheetColumnsContainer').innerHTML = allSheetHeaders.map(c => `<label class="flex items-center gap-1.5 text-[11px] bg-white p-1.5 rounded border"><input type="checkbox" name="modalSheetColCheck" value="${c}" checked><span class="truncate">${c}</span></label>`).join('');
+      document.getElementById('modalTeacherList').innerHTML = allHistoricalTeachersList.map(t => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="modalTeacherCheck" value="${t}" onchange="updateModalRecordCount()"><span class="truncate">${t}</span></label>`).join('');
+      document.getElementById('modalLeaveTypeList').innerHTML = allLeaveTypesList.map(lt => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="modalTypeCheck" value="${lt}" onchange="updateModalRecordCount()"><span class="truncate">${lt}</span></label>`).join('');
+      document.getElementById('modalYearList').innerHTML = allYearsList.map(y => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="modalYearCheck" value="${y}" onchange="updateModalRecordCount()"><span>${y}</span></label>`).join('');
+      document.getElementById('modalMonthList').innerHTML = monthNames.map(m => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="modalMonthCheck" value="${m.id}" onchange="updateModalRecordCount()"><span>${m.name}</span></label>`).join('');
+
+      applyFilters();
+    }
+
+    function getCheckedValues(name) { return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value); }
+    function filterCardsInModal(q, id) { q = q.trim().toLowerCase(); document.querySelectorAll(`#${id} label`).forEach(l => l.style.display = (!q || l.textContent.toLowerCase().includes(q)) ? '' : 'none'); }
+    function selectAllInFilter(name, status) { document.querySelectorAll(`input[name="${name}"]`).forEach(b => b.checked = status); applyFilters(); }
+
+    function onAcademicYearChange() {
+      const val = document.getElementById('academicYearSelect').value;
+      if (val === 'all') { document.getElementById('startDateFilter').value = ''; document.getElementById('endDateFilter').value = ''; }
+      else { const y = parseInt(val); document.getElementById('startDateFilter').value = `${y}-06-01`; document.getElementById('endDateFilter').value = `${y + 1}-05-31`; }
+      applyFilters();
+    }
+
+    function applySessionForYear(term) {
+      let y = parseInt(document.getElementById('academicYearSelect').value);
+      if (isNaN(y)) y = (new Date().getMonth() + 1 >= 6) ? new Date().getFullYear() : (new Date().getFullYear() - 1);
+      if (term === 'term1') { document.getElementById('startDateFilter').value = `${y}-06-01`; document.getElementById('endDateFilter').value = `${y}-11-30`; }
+      else if (term === 'term2') { document.getElementById('startDateFilter').value = `${y}-12-01`; document.getElementById('endDateFilter').value = `${y + 1}-05-31`; }
+      else { document.getElementById('startDateFilter').value = `${y}-06-01`; document.getElementById('endDateFilter').value = `${y + 1}-05-31`; }
+      applyFilters();
+    }
+
+    function applyCurrentMonth() {
+      const now = new Date(), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('startDateFilter').value = `${y}-${m}-01`;
+      document.getElementById('endDateFilter').value = `${y}-${m}-${String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, '0')}`;
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
+      document.getElementById('academicYearSelect').value = 'all';
+      document.getElementById('startDateFilter').value = '';
+      document.getElementById('endDateFilter').value = '';
+      document.getElementById('searchFilter').value = '';
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const yrs = getCheckedValues('yearCheck'), mths = getCheckedValues('monthCheck'), tchs = getCheckedValues('teacherCheck'), typs = getCheckedValues('typeCheck');
+      document.getElementById('yearBadgeText').innerText = yrs.length ? `${yrs.length} પસંદ` : 'તમામ';
+      document.getElementById('monthBadgeText').innerText = mths.length ? `${mths.length} પસંદ` : 'તમામ';
+      document.getElementById('teacherBadgeText').innerText = tchs.length ? `${tchs.length} પસંદ` : 'તમામ';
+      document.getElementById('typeBadgeText').innerText = typs.length ? `${typs.length} પસંદ` : 'તમામ';
+
+      const sD = document.getElementById('startDateFilter').value, eD = document.getElementById('endDateFilter').value;
+      const q = document.getElementById('searchFilter').value.trim().toLowerCase();
+
+      currentFilteredRecords = allRecords.filter(r => {
+        if (yrs.length && (!r.year || !yrs.includes(r.year))) return false;
+        if (mths.length && (!r.month || !mths.includes(r.month))) return false;
+        if (sD && (!r.startDateIso || r.startDateIso < sD)) return false;
+        if (eD && (!r.startDateIso || r.startDateIso > eD)) return false;
+        if (tchs.length && !tchs.includes(r.teacher)) return false;
+        if (typs.length && !typs.includes(r.leaveType)) return false;
+        if (q && !r.teacher.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const totalDays = currentFilteredRecords.reduce((s, r) => s + r.days, 0);
+      const uTeachers = new Set(currentFilteredRecords.map(r => r.teacher)).size;
+      document.getElementById('kpiTotalApplications').innerText = currentFilteredRecords.length;
+      document.getElementById('kpiTotalDays').innerText = totalDays;
+      document.getElementById('kpiTotalTeachers').innerText = uTeachers;
+      document.getElementById('kpiAvgDays').innerText = uTeachers ? (totalDays / uTeachers).toFixed(1) : 0;
+
+      const tMap = {}; currentFilteredRecords.forEach(r => tMap[r.teacher] = (tMap[r.teacher] || 0) + r.days);
+      let maxT = '-', maxD = 0;
+      for (const t in tMap) if (tMap[t] > maxD) { maxD = tMap[t]; maxT = `${t} (${maxD} દિવસ)`; }
+      document.getElementById('kpiTopTeacher').innerText = maxT;
+
+      buildMatrixTable(currentFilteredRecords);
+      buildCharts(currentFilteredRecords);
+    }
+
+    function buildMatrixTable(data) {
+      const teachers = Array.from(new Set(data.map(r => r.teacher))).sort((a, b) => a.localeCompare(b, 'gu'));
+      const leaveTypes = Array.from(new Set(data.map(r => r.leaveType))).sort((a, b) => a.localeCompare(b, 'gu'));
+      const matrix = {}, colTotals = {}; leaveTypes.forEach(lt => colTotals[lt] = 0); let grandTotal = 0;
+      teachers.forEach(t => { matrix[t] = {}; leaveTypes.forEach(lt => matrix[t][lt] = 0); });
+      data.forEach(r => { if (matrix[r.teacher]) { matrix[r.teacher][r.leaveType] += r.days; colTotals[r.leaveType] += r.days; grandTotal += r.days; } });
+
+      let html = `<thead><tr class="bg-indigo-950 text-white font-semibold"><th class="p-2.5 text-center sticky-teacher-col bg-indigo-950">શિક્ષકશ્રીનું નામ</th>${leaveTypes.map(lt => `<th class="p-2.5 text-center whitespace-nowrap">${lt}</th>`).join('')}<th class="p-2.5 text-center bg-indigo-900 font-bold">Grand Total</th></tr></thead><tbody>`;
+      teachers.forEach((t, idx) => {
+        let rowSum = 0; const bg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-100/70'; const safeT = t.replace(/'/g, "\\'");
+        html += `<tr class="${bg} hover:bg-indigo-50/50"><td class="font-medium p-2.5 cursor-pointer sticky-teacher-col ${bg} whitespace-nowrap" onclick="showTeacherModal('${safeT}', false)">${t} <span class="no-print text-[10px] text-indigo-500">🔍</span></td>`;
+        leaveTypes.forEach(lt => { const v = matrix[t][lt] || 0; rowSum += v; html += `<td class="p-2.5 text-center num-font ${v > 0 ? 'font-semibold text-slate-900' : 'text-slate-300'}">${v > 0 ? v : '-'}</td>`; });
+        html += `<td class="p-2.5 text-center num-font font-bold bg-slate-200/80 text-indigo-950">${rowSum}</td></tr>`;
+      });
+      html += `<tr class="total-row bg-slate-200 font-bold"><td class="p-2.5 text-center sticky-teacher-col bg-slate-200">કુલ સરવાળો (Total)</td>${leaveTypes.map(lt => `<td class="p-2.5 text-center num-font">${colTotals[lt] || 0}</td>`).join('')}<td class="p-2.5 text-center num-font bg-indigo-200 text-indigo-950 font-black">${grandTotal}</td></tr></tbody>`;
+      document.getElementById('matrixTable').innerHTML = html;
+    }
+
+    function buildCharts(data) {
+      const typeMap = {}; data.forEach(r => typeMap[r.leaveType] = (typeMap[r.leaveType] || 0) + r.days);
+      if (typeChartInst) typeChartInst.destroy();
+      const c = document.getElementById('typeChart');
+      if (c) typeChartInst = new Chart(c.getContext('2d'), { type: 'doughnut', data: { labels: Object.keys(typeMap), datasets: [{ data: Object.values(typeMap), backgroundColor: ['#2563eb', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+    }
+
+    function showTeacherModal(teacherName, isRefresh) {
+      activeModalTeacher = teacherName;
+      const records = currentFilteredRecords.filter(r => r.teacher === teacherName).sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || ''));
+      document.getElementById('modalTeacherName').innerText = teacherName;
+      document.getElementById('modalTeacherStats').innerHTML = `કુલ અરજીઓ: <strong>${records.length}</strong> • કુલ દિવસો: <strong>${records.reduce((s, r) => s + r.days, 0)}</strong>`;
+      document.getElementById('modalReportDateText').innerText = getTodayDDMMYYYY();
+      document.getElementById('teacherModalActionColHead').classList.toggle('hidden', !isAdminUser);
+      document.getElementById('modalTableBody').innerHTML = records.map(r => `
+        <tr><td class="p-2.5 num-font">${r.startDateDisplay}</td><td class="p-2.5 num-font">${r.endDateDisplay}</td><td class="p-2.5 font-bold text-amber-800">${r.leaveType}</td><td class="p-2.5 text-center num-font font-bold">${r.days}</td><td class="p-2.5">${r.reason}</td>
+        ${isAdminUser ? `<td class="p-2 text-center capture-hide"><button onclick="openEditLeaveReportModal(${r.id})" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="confirmDeleteLeaveReport(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td>` : ''}</tr>
+      `).join('');
+      if (!isRefresh) openModalWithHistory('teacherModal');
+    }
+    function closeModal() { activeModalTeacher = ''; closeModalWithHistory('teacherModal'); }
+
+    function openAdminMasterSettingsModal() { switchSettingsSubTab('teachers'); document.getElementById('editTeacherSchool').value = currentSchoolInfo?.schoolName || ''; renderAdminTeachersDirectory(); renderAdminLeaveRulesTable(); renderAdminIndividualQuotas(); renderAdminMasterLists(); openModalWithHistory('adminMasterSettingsModal'); }
+    function switchSettingsSubTab(tab) {
+      ['teachers', 'leaveRules', 'individualQuotas', 'designations', 'leaveTypes'].forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById(`settingsSubView${cap}`)?.classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(`subTabBtn${cap}`);
+        if (btn) btn.className = k === tab ? 'px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-indigo-900 border border-b-0' : 'px-4 py-2 rounded-t-xl text-xs font-bold text-slate-600';
+      });
+    }
+
+    function renderAdminTeachersDirectory() {
+      const dSel = document.getElementById('editTeacherDesig');
+      dSel.innerHTML = masterDesignationsList.map(d => `<option value="${d}">${d}</option>`).join('');
+      const tbody = document.getElementById('adminTeachersDirectoryBody');
+      tbody.innerHTML = Object.keys(teacherProfilesMap).sort((a, b) => a.localeCompare(b, 'gu')).map(t => {
+        const p = teacherProfilesMap[t]; const rem = p.status === 'કમી કરેલ'; const safe = t.replace(/'/g, "\\'");
+        return `<tr class="${rem ? 'bg-rose-50/50 text-slate-400' : ''}"><td class="p-2.5 font-bold">${t}</td><td class="p-2.5">${p.designation || 'આ. શિ.'}</td><td class="p-2.5 roboto-font text-xs">${p.email || '-'}</td><td class="p-2.5 text-center">${p.status || 'સક્રિય'}</td><td class="p-2.5 text-center"><button onclick="editTeacherInAdminForm('${safe}')" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="toggleTeacherStatusAdmin('${safe}', '${rem ? 'સક્રિય' : 'કમી કરેલ'}')" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">${rem ? '♻️' : '🚫'}</button></td></tr>`;
+      }).join('');
+    }
+
+    function editTeacherInAdminForm(t) {
+      const p = teacherProfilesMap[t]; if (!p) return;
+      document.getElementById('editTeacherOldName').value = t;
+      document.getElementById('editTeacherName').value = p.name || t;
+      document.getElementById('editTeacherEmail').value = p.email || '';
+      setSelectValueEnsureOption(document.getElementById('editTeacherDesig'), p.designation || 'આ. શિ.');
+      setSelectValueEnsureOption(document.getElementById('editTeacherSalutation'), p.salutation || 'માનનીય આચાર્યશ્રી');
+      document.getElementById('editTeacherSchool').value = p.school || currentSchoolInfo?.schoolName || '';
+    }
+    function resetTeacherAdminForm() { document.getElementById('editTeacherOldName').value = ''; document.getElementById('editTeacherName').value = ''; document.getElementById('editTeacherEmail').value = ''; }
+
+    async function submitAdminTeacherProfile() {
+      const oldName = document.getElementById('editTeacherOldName').value;
+      const name = document.getElementById('editTeacherName').value.trim();
+      if (!name) return alert('નામ લખો.');
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      if (oldName && oldName !== name) delete db.teacherProfiles[oldName];
+      db.teacherProfiles[name] = {
+        name, email: normalizeEmailString(document.getElementById('editTeacherEmail').value),
+        designation: document.getElementById('editTeacherDesig').value,
+        salutation: document.getElementById('editTeacherSalutation').value,
+        school: document.getElementById('editTeacherSchool').value.trim(),
+        status: (oldName && db.teacherProfiles[oldName]) ? db.teacherProfiles[oldName].status : 'સક્રિય'
+      };
+      await saveSchoolDbRtdb(currentSchoolDise, db);
+      resetTeacherAdminForm(); await loadData(false); renderAdminTeachersDirectory();
+      alert('✅ શિક્ષક માહિતી Realtime Database પર સેવ થઈ ગઈ!');
+    }
+
+    async function toggleTeacherStatusAdmin(t, st) {
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      if (db.teacherProfiles[t]) { db.teacherProfiles[t].status = st; await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); renderAdminTeachersDirectory(); }
+    }
+
+    function onRuleModeChange(lt) {
+      const modeSel = document.getElementById(`ruleMode_${lt}`);
+      const limitInp = document.getElementById(`ruleLimit_${lt}`);
+      if (modeSel && limitInp) {
+        const isGlobal = modeSel.value === 'global';
+        limitInp.disabled = !isGlobal;
+        limitInp.className = isGlobal
+          ? 'h-9 w-24 border border-slate-300 rounded px-2 text-xs bg-white font-bold roboto-font text-teal-900'
+          : 'h-9 w-24 border border-slate-200 rounded px-2 text-xs bg-slate-100 text-slate-400 roboto-font';
+      }
+    }
+
+    function renderAdminLeaveRulesTable() {
+      document.getElementById('adminLeaveRulesTableBody').innerHTML = masterLeaveTypesList.map(lt => {
+        const r = leaveRulesMap[lt] || { mode: 'unlimited', limit: 0 }; const safe = lt.replace(/'/g, "\\'");
+        const isGlobal = r.mode === 'global';
+        return `<tr><td class="p-2.5 font-bold">${lt}</td><td class="p-2.5"><select id="ruleMode_${safe}" onchange="onRuleModeChange('${safe}')" class="h-9 border rounded px-2 text-xs"><option value="global" ${r.mode==='global'?'selected':''}>Global (વાર્ષિક મર્યાદા)</option><option value="individual" ${r.mode==='individual'?'selected':''}>Individual (ખાસ ફાળવણી)</option><option value="unlimited" ${r.mode==='unlimited'?'selected':''}>Unlimited (કોઈ મર્યાદા નહીં)</option></select></td><td class="p-2.5"><input type="number" step="0.5" id="ruleLimit_${safe}" value="${r.limit||0}" ${!isGlobal ? 'disabled class="h-9 w-24 border border-slate-200 rounded px-2 text-xs bg-slate-100 text-slate-400 roboto-font"' : 'class="h-9 w-24 border border-slate-300 rounded px-2 text-xs bg-white font-bold roboto-font text-teal-900"'}></td><td class="p-2.5 text-center"><button onclick="saveSingleLeaveRule('${safe}')" class="px-3 py-1 bg-indigo-600 text-white rounded text-xs font-bold">સેવ</button></td></tr>`;
+      }).join('');
+    }
+    async function saveSingleLeaveRule(lt) {
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      db.leaveRules[lt] = { mode: document.getElementById(`ruleMode_${lt}`).value, limit: parseFloat(document.getElementById(`ruleLimit_${lt}`).value) || 0 };
+      await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); alert('✅ નિયમ સેવ થયો!');
+    }
+
+    function renderAdminIndividualQuotas() {
+      document.getElementById('quotaTeacherSelect').innerHTML = '<option value="">-- શિક્ષક --</option>' + activeTeachersList.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('quotaTypeSelect').innerHTML = '<option value="">-- પ્રકાર --</option>' + masterLeaveTypesList.filter(lt => leaveRulesMap[lt]?.mode === 'individual').map(lt => `<option value="${lt}">${lt}</option>`).join('');
+      document.getElementById('adminIndividualQuotasTableBody').innerHTML = individualQuotasList.map(q => `<tr><td class="p-2.5 font-bold">${q.teacher}</td><td class="p-2.5">${q.leaveType}</td><td class="p-2.5 text-center">${q.days}</td><td class="p-2.5">${toDDMMYYYY(q.startDate)} થી ${toDDMMYYYY(q.endDate)}</td><td class="p-2.5">${q.note||'-'}</td><td class="p-2.5 text-center"><button onclick="deleteIndividualQuotaRow(${q.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td></tr>`).join('');
+    }
+    async function submitIndividualQuota() {
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      const nextId = db.individualQuotas.length ? Math.max(...db.individualQuotas.map(x => x.id || 0)) + 1 : 1;
+      db.individualQuotas.push({ id: nextId, teacher: document.getElementById('quotaTeacherSelect').value, leaveType: document.getElementById('quotaTypeSelect').value, days: parseFloat(document.getElementById('quotaDaysInput').value) || 0, startDate: document.getElementById('quotaStartInput').value, endDate: document.getElementById('quotaEndInput').value, note: document.getElementById('quotaNoteInput').value });
+      await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); renderAdminIndividualQuotas(); alert('✅ ફાળવણી સેવ થઈ!');
+    }
+    async function deleteIndividualQuotaRow(id) {
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      db.individualQuotas = db.individualQuotas.filter(q => q.id !== id);
+      await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); renderAdminIndividualQuotas();
+    }
+
+    function renderAdminMasterLists() {
+      document.getElementById('adminDesignationsList').innerHTML = masterDesignationsList.map(d => `<div class="p-2.5 flex justify-between"><span>${d}</span><button onclick="deleteMasterItem('designation','${d}')" class="text-rose-600 text-xs font-bold">🗑️ દૂર</button></div>`).join('');
+      document.getElementById('adminLeaveTypesList').innerHTML = masterLeaveTypesList.map(l => `<div class="p-2.5 flex justify-between"><span>${l}</span><button onclick="deleteMasterItem('leaveType','${l}')" class="text-rose-600 text-xs font-bold">🗑️ દૂર</button></div>`).join('');
+    }
+    async function addNewMasterItem(type) {
+      const inp = document.getElementById(type === 'designation' ? 'newDesignationInput' : 'newLeaveTypeInput');
+      const val = inp.value.trim(); if (!val) return;
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      if (type === 'designation') db.designations.push(val); else { db.leaveTypes.push(val); db.leaveRules[val] = { mode: 'unlimited', limit: 0 }; }
+      await saveSchoolDbRtdb(currentSchoolDise, db); inp.value = ''; await loadData(false); renderAdminMasterLists();
+    }
+    async function deleteMasterItem(type, val) {
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      if (type === 'designation') db.designations = db.designations.filter(x => x !== val); else { db.leaveTypes = db.leaveTypes.filter(x => x !== val); delete db.leaveRules[val]; }
+      await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); renderAdminMasterLists();
+    }
+
+    function openManageReportsModal() {
+      document.getElementById('manageReportTeacherFilter').innerHTML = '<option value="">-- તમામ શિક્ષકો --</option>' + allHistoricalTeachersList.map(t => `<option value="${t}">${t}</option>`).join('');
+      renderManageReportsTable(); openModalWithHistory('manageReportsModal');
+    }
+    function renderManageReportsTable() {
+      const tf = document.getElementById('manageReportTeacherFilter').value;
+      const q = document.getElementById('manageReportSearchInput').value.trim().toLowerCase();
+      const filtered = [...allRecords].sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0))).filter(r => (!tf || r.teacher === tf) && (!q || `${r.teacher} ${r.startDateDisplay} ${r.leaveType} ${r.reason}`.toLowerCase().includes(q)));
+      document.getElementById('manageReportsCountBadge').innerText = `${filtered.length} રિપોર્ટ`;
+      document.getElementById('manageReportsTableBody').innerHTML = filtered.map((r, i) => `<tr><td class="p-2.5 text-center">${i+1}</td><td class="p-2.5 font-bold">${r.teacher}</td><td class="p-2.5">${r.startDateDisplay} થી ${r.endDateDisplay}</td><td class="p-2.5">${r.leaveType}</td><td class="p-2.5 text-center">${r.days}</td><td class="p-2.5">${r.reason}</td><td class="p-2.5 text-center"><button onclick="openEditLeaveReportModal(${r.id})" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="confirmDeleteLeaveReport(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td></tr>`).join('');
+    }
+    function openEditLeaveReportModal(id) {
+      const rec = allRecords.find(r => r.id === id); if (!rec) return;
+      const merged = Array.from(new Set([...activeTeachersList, ...allHistoricalTeachersList, rec.teacher]));
+      document.getElementById('editRepTeacher').innerHTML = merged.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('editRepSubTeacher').innerHTML = merged.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('editRepDesignation').innerHTML = masterDesignationsList.map(d => `<option value="${d}">${d}</option>`).join('');
+      document.getElementById('editRepLeaveType').innerHTML = masterLeaveTypesList.map(l => `<option value="${l}">${l}</option>`).join('');
+      document.getElementById('editRepId').value = rec.id;
+      document.getElementById('editRepTeacher').value = rec.teacher;
+      document.getElementById('editRepDesignation').value = rec.designation;
+      document.getElementById('editRepSalutation').value = rec.salutation;
+      document.getElementById('editRepSchool').value = rec.school;
+      document.getElementById('editRepReportDate').value = toInputISO(rec.reportDate) || rec.startDateIso;
+      document.getElementById('editRepLeaveType').value = rec.leaveType;
+      document.getElementById('editRepSubTeacher').value = rec.substituteTeacher;
+      document.getElementById('editRepStartDate').value = rec.startDateIso;
+      document.getElementById('editRepEndDate').value = toInputISO(rec.endDateDisplay) || rec.startDateIso;
+      document.getElementById('editRepDays').value = rec.days;
+      document.getElementById('editRepReason').value = rec.reason;
+      openModalWithHistory('editLeaveReportModal');
+    }
+    function calcEditModalDays() { const s = document.getElementById('editRepStartDate').value, e = document.getElementById('editRepEndDate').value; if (s && e) document.getElementById('editRepDays').value = Math.max(1, Math.round((new Date(e) - new Date(s)) / 86400000) + 1); }
+    function setEditModalHalfDay() { document.getElementById('editRepEndDate').value = document.getElementById('editRepStartDate').value; document.getElementById('editRepDays').value = 0.5; }
+    async function submitEditLeaveReportForm(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('editRepId').value);
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      const idx = db.records.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        const s = document.getElementById('editRepStartDate').value, en = document.getElementById('editRepEndDate').value;
+        db.records[idx] = { ...db.records[idx], teacher: document.getElementById('editRepTeacher').value, designation: document.getElementById('editRepDesignation').value, salutation: document.getElementById('editRepSalutation').value, school: document.getElementById('editRepSchool').value, reportDate: toDDMMYYYY(document.getElementById('editRepReportDate').value), leaveType: document.getElementById('editRepLeaveType').value, substituteTeacher: document.getElementById('editRepSubTeacher').value, startDateIso: s, startDateDisplay: toDDMMYYYY(s), endDateDisplay: toDDMMYYYY(en), days: parseFloat(document.getElementById('editRepDays').value) || 1, reason: document.getElementById('editRepReason').value };
+        await saveSchoolDbRtdb(currentSchoolDise, db);
+        closeModalWithHistory('editLeaveReportModal'); await loadData(false); renderManageReportsTable(); alert('✅ સુધારા સેવ થઈ ગયા!');
+      }
+    }
+    async function confirmDeleteLeaveReport(id) {
+      if (!confirm('શું તમે ખરેખર આ રજા રિપોર્ટ ડિલીટ કરવા માંગો છો?')) return;
+      const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
+      db.records = db.records.filter(r => r.id !== id);
+      await saveSchoolDbRtdb(currentSchoolDise, db); await loadData(false); renderManageReportsTable(); alert('🗑️ રિપોર્ટ ડિલીટ થઈ ગયો!');
+    }
+
+    function openBackupRestoreModal() { document.getElementById('bkSchoolLabel').innerText = `${currentSchoolInfo?.schoolName} (${currentSchoolDise})`; openModalWithHistory('backupRestoreModal'); }
+    function triggerDownloadJsonBackup() { downloadBlobFile(new Blob([JSON.stringify(schoolDbDoc, null, 2)], { type: 'application/json' }), `Realtime_Leave_Backup_${currentSchoolDise}_${getTodayDDMMYYYY().replace(/\//g, '-')}.json`); }
+    function handleRestoreJsonFileSelected(e) {
+      const file = e.target.files[0]; if (!file) return;
+      if (!confirm(`શું તમે ખરેખર "${file.name}" ફાઇલમાંથી બધો ડેટા રિસ્ટોર કરવા માંગો છો?`)) { e.target.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.records) && typeof parsed.teacherProfiles !== 'object')) {
+            throw new Error('અમાન્ય JSON ફાઇલ! કૃપા કરીને સાચી બેકઅપ ફાઇલ પસંદ કરો.');
+          }
+          parsed.dise = currentSchoolDise;
+          parsed.schoolName = currentSchoolInfo?.schoolName || parsed.schoolName;
+          if (!Array.isArray(parsed.records)) parsed.records = [];
+          if (!parsed.teacherProfiles) parsed.teacherProfiles = {};
+          if (!Array.isArray(parsed.designations)) parsed.designations = DEFAULT_DESIGNATIONS.slice();
+          if (!Array.isArray(parsed.leaveTypes)) parsed.leaveTypes = DEFAULT_LEAVE_TYPES.slice();
+          if (!parsed.leaveRules) parsed.leaveRules = buildDefaultLeaveRules(parsed.leaveTypes);
+          if (!Array.isArray(parsed.individualQuotas)) parsed.individualQuotas = [];
+
+          await saveSchoolDbRtdb(currentSchoolDise, parsed);
+          e.target.value = '';
+          closeModalWithHistory('backupRestoreModal');
+          await loadData(false);
+          alert(`✅ ${parsed.records.length} રજા રેકોર્ડ્સ અને ${Object.keys(parsed.teacherProfiles).length} શિક્ષકોની માહિતી Realtime Database પર રિસ્ટોર થઈ ગઈ છે!`);
+        } catch (err) {
+          e.target.value = '';
+          alert(err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copySchoolWebAppLink(dise) {
+      const link = buildSchoolLink(dise);
+      const school = masterSchoolsList.find(s => s.dise === dise);
+      const name = school ? school.schoolName : dise;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => alert(`✅ "${name}" ની અલગ વેબ એપ લિંક કોપી થઈ ગઈ છે:\n\n${link}`));
+      } else {
+        prompt(`"${name}" ની લિંક અહીંથી કોપી કરો:`, link);
+      }
+    }
+
+    function shareSchoolLinkWhatsApp(dise) {
+      const school = masterSchoolsList.find(s => s.dise === dise);
+      if (!school) return;
+      const link = buildSchoolLink(dise);
+      const msg = `*${school.schoolName}* (DISE: ${school.dise})\n\nશાળા રજા વ્યવસ્થાપન અને પત્રક વેબ એપ લિંક:\n${link}\n\n• આચાર્ય એડમિન Gmail: ${school.adminEmails}\n• સબસ્ક્રિપ્શન માન્યતા: ${school.expiryDisplay} સુધી`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    async function toggleSaSchoolStatus(dise, newStatus) {
+      if (!confirm(`શું તમે DISE ${dise} ની સ્થિતિ "${newStatus}" કરવા માંગો છો?`)) return;
+      await rtdb.ref(`master_schools/${dise}`).update({ status: newStatus });
+      await loadData(false);
+      alert(`✅ શાળાની સ્થિતિ "${newStatus}" કરવામાં આવી છે.`);
+    }
+
+    async function deleteSaSchool(dise) {
+      if (dise === DEFAULT_DISE_CODE) return alert('મુખ્ય શાળા ડિલીટ કરી શકાશે નહીં.');
+      if (!confirm(`ચેતવણી: શું તમે DISE ${dise} શાળાને માસ્ટર રજિસ્ટરમાંથી ડિલીટ કરવા માંગો છો?`)) return;
+      await rtdb.ref(`master_schools/${dise}`).remove();
+      await loadData(false);
+      alert('🗑️ શાળા માસ્ટર રજિસ્ટરમાંથી દૂર કરવામાં આવી છે.');
+    }
+
+    function renderMasterSchoolsTable() {
+      document.getElementById('masterSchoolsCountTitle').innerText = `શાળાઓ રજિસ્ટર (${masterSchoolsList.length} શાળાઓ)`;
+      const q = document.getElementById('superAdminSchoolSearch')?.value.trim().toLowerCase() || '';
+      const filtered = masterSchoolsList.filter(s => !q || `${s.dise} ${s.schoolName} ${s.adminEmails} ${s.taluka}`.toLowerCase().includes(q));
+      document.getElementById('masterSchoolsTableBody').innerHTML = filtered.map((s, i) => {
+        const isActive = s.status === 'Active';
+        const safeDise = s.dise.replace(/'/g, "\\'");
+        return `
+        <tr>
+          <td class="p-2.5 text-center">${i+1}</td>
+          <td class="p-2.5 text-center font-bold roboto-font">${s.dise}</td>
+          <td class="p-2.5 font-bold cursor-pointer text-indigo-800 underline whitespace-nowrap" onclick="openSchoolDashboardDirectly('${safeDise}')">${s.schoolName}</td>
+          <td class="p-2.5 text-xs roboto-font">${s.adminEmails}</td>
+          <td class="p-2.5 text-center">${s.crc||'-'}</td>
+          <td class="p-2.5 text-center">${s.taluka||'-'}</td>
+          <td class="p-2.5 text-center">${s.district||'-'}</td>
+          <td class="p-2.5 text-center roboto-font">${s.mobile||'-'}</td>
+          <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span></td>
+          <td class="p-2.5 text-center roboto-font font-bold">${s.expiryDisplay}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="copySchoolWebAppLink('${safeDise}')" class="w-7 h-7 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="લિંક કોપી કરો">📋</button>
+              <button type="button" onclick="shareSchoolLinkWhatsApp('${safeDise}')" class="w-7 h-7 rounded bg-emerald-50 text-emerald-700 border border-emerald-200" title="WhatsApp પર મોકલો">💬</button>
+              ${isActive
+                ? `<button type="button" onclick="toggleSaSchoolStatus('${safeDise}', 'Suspended')" class="w-7 h-7 rounded bg-amber-50 text-amber-700 border border-amber-200" title="સ્થગિત કરો">⏸️</button>`
+                : `<button type="button" onclick="toggleSaSchoolStatus('${safeDise}', 'Active')" class="w-7 h-7 rounded bg-emerald-50 text-emerald-700 border border-emerald-200" title="ચાલુ કરો">▶️</button>`
+              }
+              <button type="button" onclick="openSuperAdminSchoolModal('${safeDise}')" class="w-7 h-7 rounded bg-sky-50 text-sky-700 border border-sky-200" title="એડિટ કરો">✏️</button>
+              <button type="button" onclick="deleteSaSchool('${safeDise}')" class="w-7 h-7 rounded bg-rose-50 text-rose-700 border border-rose-200" title="ડિલીટ કરો">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    function openSchoolDashboardDirectly(dise) { currentSchoolDise = dise; localStorage.setItem(STORAGE_KEY_DISE, dise); loadData(false); }
+    function openSuperAdminSchoolModal(dise) {
+      if (dise) {
+        const s = masterSchoolsList.find(x => x.dise === dise); if (!s) return;
+        document.getElementById('saOldDise').value = s.dise; document.getElementById('saDiseCode').value = s.dise; document.getElementById('saSchoolName').value = s.schoolName;
+        document.getElementById('saAdminEmails').value = s.adminEmails; document.getElementById('saCrc').value = s.crc||''; document.getElementById('saTaluka').value = s.taluka||'';
+        document.getElementById('saDistrict').value = s.district||''; document.getElementById('saMobile').value = s.mobile||''; document.getElementById('saStatus').value = s.status||'Active'; document.getElementById('saExpiryIso').value = s.expiryIso||'';
+      } else {
+        document.getElementById('saOldDise').value = ''; document.getElementById('saDiseCode').value = ''; document.getElementById('saSchoolName').value = ''; document.getElementById('saAdminEmails').value = '';
+        const nextYr = new Date(); nextYr.setFullYear(nextYr.getFullYear() + 1);
+        document.getElementById('saExpiryIso').value = `${nextYr.getFullYear()}-03-31`;
+      }
+      openModalWithHistory('superAdminSchoolModal');
+    }
+    async function submitSuperAdminSchoolForm(e) {
+      e.preventDefault();
+      const dise = document.getElementById('saDiseCode').value.trim();
+      const expIso = document.getElementById('saExpiryIso').value;
+      await rtdb.ref(`master_schools/${dise}`).set({
+        dise, schoolName: document.getElementById('saSchoolName').value.trim(), adminEmails: normalizeEmailString(document.getElementById('saAdminEmails').value),
+        crc: document.getElementById('saCrc').value.trim(), taluka: document.getElementById('saTaluka').value.trim(), district: document.getElementById('saDistrict').value.trim(),
+        mobile: document.getElementById('saMobile').value.trim(), status: document.getElementById('saStatus').value, expiryIso: expIso, expiryDisplay: toDDMMYYYY(expIso)
+      });
+      closeModalWithHistory('superAdminSchoolModal'); await loadData(false); alert('✅ શાળા સેવ થઈ ગઈ!');
+    }
+    function openSuperAdminExpiryModal() {
+      document.getElementById('saExpiryListBody').innerHTML = masterSchoolsList.map(s => `<div class="py-2 flex justify-between items-center"><div><strong>${s.schoolName}</strong> (${s.dise})</div><div class="flex gap-2"><input type="date" id="exp_${s.dise}" value="${s.expiryIso}" class="border rounded px-2 h-9"><button onclick="saveSaExpiry('${s.dise}')" class="px-3 h-9 bg-amber-600 text-white rounded font-bold text-xs">અપડેટ</button></div></div>`).join('');
+      openModalWithHistory('superAdminExpiryModal');
+    }
+    async function saveSaExpiry(dise) {
+      const iso = document.getElementById(`exp_${dise}`).value;
+      await rtdb.ref(`master_schools/${dise}`).update({ expiryIso: iso, expiryDisplay: toDDMMYYYY(iso), status: 'Active' });
+      await loadData(false); alert('✅ એક્સપાયરી અપડેટ થઈ!');
+    }
+
+    function triggerSmartPrintSummary() {
+      document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 8mm 6mm !important; } .no-print { display: none !important; } .sticky-teacher-col { position: static !important; } .print-table { border: 2.5px solid #000 !important; border-collapse: collapse !important; width: 100% !important; } .print-table th, .print-table td { border: 1px solid #000 !important; text-align: center !important; } .print-table th { background: #1e1b4b !important; color: #fff !important; font-size: 8.5pt !important; padding: 6px 3px !important; } .print-table td:first-child { text-align: left !important; white-space: nowrap !important; } }`;
+      document.body.classList.remove('printing-slips'); document.body.classList.add('printing-summary'); window.print();
+    }
+    window.addEventListener('afterprint', () => { document.body.classList.remove('printing-summary', 'printing-slips'); });
+
+    async function shareSingleTeacherLeaveImageWhatsApp() {
+      const area = document.getElementById('teacherModalCaptureArea');
+      const clone = area.cloneNode(true); clone.querySelectorAll('.capture-hide').forEach(el => el.remove());
+      clone.style.cssText = 'width:700px;position:fixed;top:-9999px;left:-9999px;background:#fff;padding:24px;';
+      document.body.appendChild(clone);
+      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#fff' });
+      document.body.removeChild(clone);
+      canvas.toBlob(async blob => {
+        const file = new File([blob], `${activeModalTeacher}_રજા_વિગત.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: activeModalTeacher });
+        else downloadBlobFile(blob, file.name);
+      });
+    }
+
+    async function exportSingleTeacherXLSX() {
+      const records = currentFilteredRecords.filter(r => r.teacher === activeModalTeacher);
+      const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(activeModalTeacher.slice(0, 25));
+      ws.addRow([`શિક્ષક: ${activeModalTeacher}`]);
+      ws.addRow(['શરૂઆત તારીખ', 'ક્યાં સુધી', 'રજા પ્રકાર', 'દિવસ', 'કારણ']);
+      records.forEach(r => ws.addRow([r.startDateDisplay, r.endDateDisplay, r.leaveType, r.days, r.reason]));
+      downloadBlobFile(new Blob([await wb.xlsx.writeBuffer()]), `${activeModalTeacher}_રજા.xlsx`);
+    }
+
+    async function exportSummaryXLSX() {
+      const teachers = Array.from(new Set(currentFilteredRecords.map(r => r.teacher))).sort((a, b) => a.localeCompare(b, 'gu'));
+      const leaveTypes = Array.from(new Set(currentFilteredRecords.map(r => r.leaveType))).sort((a, b) => a.localeCompare(b, 'gu'));
+      const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('સમરી');
+      ws.addRow(['શિક્ષકશ્રીનું નામ', ...leaveTypes, 'Grand Total']);
+      teachers.forEach(t => {
+        let sum = 0;
+        const row = [t, ...leaveTypes.map(lt => { const v = currentFilteredRecords.filter(r => r.teacher === t && r.leaveType === lt).reduce((s, r) => s + r.days, 0); sum += v; return v || '-'; }), sum];
+        ws.addRow(row);
+      });
+      downloadBlobFile(new Blob([await wb.xlsx.writeBuffer()]), `રજા_સમરી_${getTodayDDMMYYYY().replace(/\//g, '-')}.xlsx`);
+    }
+
+    function openAllDetailsExportModal() { updateModalRecordCount(); openModalWithHistory('allDetailsExportModal'); }
+    function toggleAllColumnsInModal(st) { document.querySelectorAll('input[name="modalSheetColCheck"]').forEach(c => c.checked = st); }
+    function toggleModalCheck(name) { const boxes = document.querySelectorAll(`input[name="${name}"]`); const any = Array.from(boxes).some(b => !b.checked); boxes.forEach(b => b.checked = any); updateModalRecordCount(); }
+    function getFilteredRecordsForModal() {
+      const t = getCheckedValues('modalTeacherCheck'), ty = getCheckedValues('modalTypeCheck'), y = getCheckedValues('modalYearCheck'), m = getCheckedValues('modalMonthCheck');
+      const s = document.getElementById('modalStartDate').value, e = document.getElementById('modalEndDate').value;
+      return allRecords.filter(r => (!y.length || y.includes(r.year)) && (!m.length || m.includes(r.month)) && (!s || r.startDateIso >= s) && (!e || r.startDateIso <= e) && (!t.length || t.includes(r.teacher)) && (!ty.length || ty.includes(r.leaveType)));
+    }
+    function updateModalRecordCount() { document.getElementById('modalLiveCountBadge').innerText = `${getFilteredRecordsForModal().length} રેકોર્ડ્સ`; }
+    async function executeAllDetailsStyledXLSX() {
+      const cols = getCheckedValues('modalSheetColCheck'); const recs = getFilteredRecordsForModal();
+      if (!cols.length || !recs.length) return alert('ડેટા પસંદ કરો.');
+      const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('વિગત');
+      ws.addRow(cols); recs.forEach(r => ws.addRow(cols.map(c => r.fullRow[c] ?? '')));
+      downloadBlobFile(new Blob([await wb.xlsx.writeBuffer()]), `વિગતવાર_રજા_${getTodayDDMMYYYY().replace(/\//g, '-')}.xlsx`);
+      closeAllDetailsExportModal();
+    }
+
+    function downloadBlobFile(blob, fileName) {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
   </script>
 </body>
