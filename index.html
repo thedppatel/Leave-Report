@@ -95,7 +95,7 @@
           પોર્ટલ ખોલવા માટે તમારું રજિસ્ટર Gmail એકાઉન્ટ વેરિફાઈ કરો
         </p>
       </div>
-      <form onsubmit="event.preventDefault(); handleVerifyEmailSubmit(event); return false;" class="space-y-4">
+      <form onsubmit="event.preventDefault(); if(typeof handleVerifyEmailSubmit === 'function'){ handleVerifyEmailSubmit(event); } else { alert('પેજ રિફ્રેશ કરો'); } return false;" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">તમારો Gmail આઈડી દાખલ કરો:</label>
           <input type="email" id="verifyEmailInput" required placeholder="example@gmail.com" autocomplete="email" class="w-full h-12 border-2 border-slate-200 focus:border-teal-600 rounded-2xl px-4 text-sm font-semibold roboto-font text-slate-800 outline-none transition bg-slate-50/50 focus:bg-white">
