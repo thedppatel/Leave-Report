@@ -1213,14 +1213,37 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
       return Object.values(obj);
     }
 
+    // Firebase Realtime Database Key માં ટપકું (.) માન્ય ન હોવાથી સુરક્ષિત કન્વર્ઝન
+    function encodeRtdbKey(key) {
+      return (key || '').toString().replace(/\./g, '__DOT__').replace(/[#$[\]\/]/g, '_');
+    }
+    function decodeRtdbKey(key) {
+      return (key || '').toString().replace(/__DOT__/g, '.');
+    }
+    function encodeLeaveRulesForRtdb(rulesObj) {
+      const out = {};
+      Object.keys(rulesObj || {}).forEach(k => {
+        out[encodeRtdbKey(k)] = rulesObj[k];
+      });
+      return out;
+    }
+    function decodeLeaveRulesFromRtdb(rulesObj) {
+      const out = {};
+      Object.keys(rulesObj || {}).forEach(k => {
+        out[decodeRtdbKey(k)] = rulesObj[k];
+      });
+      return out;
+    }
+
+    // Realtime Database માંથી શાળાનો સંપૂર્ણ ડેટાબેઝ મેળવવો
     async function getOrInitSchoolDbRtdb(dise, schoolMeta) {
       const ref = rtdb.ref(`school_dbs/${dise}`);
       const snap = await ref.once('value');
       if (snap.exists()) {
         const data = snap.val() || {};
-        if (!Array.isArray(data.designations)) data.designations = data.designations ? Object.values(data.designations) : DEFAULT_DESIGNATIONS.slice();
-        if (!Array.isArray(data.leaveTypes)) data.leaveTypes = data.leaveTypes ? Object.values(data.leaveTypes) : DEFAULT_LEAVE_TYPES.slice();
-        if (!data.leaveRules) data.leaveRules = buildDefaultLeaveRules(data.leaveTypes);
+        if (!Array.isArray(data.designations)) data.designations = DEFAULT_DESIGNATIONS.slice();
+        if (!Array.isArray(data.leaveTypes)) data.leaveTypes = DEFAULT_LEAVE_TYPES.slice();
+        data.leaveRules = data.leaveRules ? decodeLeaveRulesFromRtdb(data.leaveRules) : buildDefaultLeaveRules(data.leaveTypes);
         if (!data.teacherProfiles) data.teacherProfiles = {};
         if (!Array.isArray(data.individualQuotas)) data.individualQuotas = data.individualQuotas ? Object.values(data.individualQuotas) : [];
         if (!Array.isArray(data.records)) data.records = data.records ? Object.values(data.records) : [];
@@ -1236,12 +1259,14 @@ firebaseConfig માં databaseURL ની લાઈન તમારા Firebas
         individualQuotas: [],
         records: []
       };
-      await ref.set(freshDb);
+      await saveSchoolDbRtdb(dise, freshDb);
       return freshDb;
     }
 
     async function saveSchoolDbRtdb(dise, dbObj) {
-      await rtdb.ref(`school_dbs/${dise}`).set(dbObj);
+      const cleanCopy = JSON.parse(JSON.stringify(dbObj));
+      cleanCopy.leaveRules = encodeLeaveRulesForRtdb(dbObj.leaveRules || {});
+      await rtdb.ref(`school_dbs/${dise}`).set(cleanCopy);
     }
 
     async function loadData(isFromGate) {
