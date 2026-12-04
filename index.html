@@ -1860,11 +1860,32 @@
     function updateSelectedSlipCount() { document.getElementById('selectedSlipsCountBadge').innerText = `${document.querySelectorAll('input[name="slipRowSelect"]:checked').length} રિપોર્ટ`; }
 
     function getTeacherRunningLeaveStats(targetRecord) {
-      const teacherRecords = allRecords.filter(r => r.teacher === targetRecord.teacher)
+      // જે રજાની સ્લિપ પ્રિન્ટ થાય છે તેનું શૈક્ષણિક વર્ષ (૧ જૂન થી ૩૧ મે) નક્કી કરવું
+      let targetAcadYear = targetRecord.acadStartYear;
+      if (!targetAcadYear && targetRecord.startDateIso && targetRecord.startDateIso.length >= 7) {
+        const y = parseInt(targetRecord.startDateIso.substring(0, 4), 10);
+        const m = parseInt(targetRecord.startDateIso.substring(5, 7), 10);
+        targetAcadYear = (m >= 6) ? y : (y - 1);
+      }
+
+      const teacherRecords = allRecords
+        .filter(r => r.teacher === targetRecord.teacher)
         .sort((a, b) => (a.startDateIso || '').localeCompare(b.startDateIso || '') || ((a.id || 0) - (b.id || 0)));
+
       const stats = {};
       for (const r of teacherRecords) {
-        if (r.leaveType) stats[r.leaveType] = (stats[r.leaveType] || 0) + (r.days || 0);
+        if (r.leaveType) {
+          const rule = leaveRulesMap[r.leaveType] || { mode: 'unlimited' };
+          // કેજયુઅલ રજા (CL) અને મરજીયાત રજા (RH) જેવા વાર્ષિક નિયમવાળા પ્રકારો ફક્ત તે જ શૈક્ષણિક વર્ષના ગણવા
+          if (rule.mode === 'global') {
+            if (!targetAcadYear || r.acadStartYear === targetAcadYear) {
+              stats[r.leaveType] = (stats[r.leaveType] || 0) + (r.days || 0);
+            }
+          } else {
+            // અર્ધપગારી, કપાત પગારી, BLO વગેરે કુલ હિસાબ મુજબ ગણવા
+            stats[r.leaveType] = (stats[r.leaveType] || 0) + (r.days || 0);
+          }
+        }
         if (r.id === targetRecord.id) break;
       }
       return stats;
