@@ -13,7 +13,7 @@
   <!-- રજા રિપોર્ટ માટે આકર્ષક કસ્ટમ એપ આઈકોન -->
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='28' width='64' height='74' rx='10' fill='%23ffffff'/%3E%3Crect x='24' y='28' width='64' height='20' rx='10' fill='%23f59e0b'/%3E%3Crect x='24' y='40' width='64' height='8' fill='%23f59e0b'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='26' r='5' fill='%23fef3c7'/%3E%3Crect x='34' y='58' width='36' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='70' width='44' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='82' width='28' height='6' rx='3' fill='%23cbd5e1'/%3E%3Ccircle cx='88' cy='88' r='22' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M78 88l7 7 14-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
-  <link id="dynamicManifest" rel="manifest" href="">
+ <link rel="manifest" href="./manifest.json">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -2541,6 +2541,9 @@
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
+    if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
   </script>
 </body>
 </html>
