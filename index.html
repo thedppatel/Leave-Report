@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -33,6 +33,11 @@
       font-family: 'Hind Vadodara', sans-serif;
     }
     .num-font, .roboto-font { font-family: 'Roboto', sans-serif !important; }
+    input[type="date"] {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Roboto', sans-serif !important;
+    }
     .modal-scroll { max-height: calc(85vh - 220px); overflow-y: auto; scrollbar-width: thin; }
     .modal-scroll::-webkit-scrollbar { width: 5px; }
     .modal-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
@@ -232,7 +237,7 @@
               <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow-xs">✍️</div>
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-teal-950">નવો રજા રિપોર્ટ સબમિટ કરો</h2>
-                <p class="text-xs text-teal-700/80 font-medium">રજા પસંદ કરતાં જ બાકી રજાનો લાઈવ હિસાબ નીચે દેખાશે</p>
+                <p class="text-xs text-teal-700/80 font-medium">તમામ તારીખો dd/mm/yyyy ફોર્મેટમાં રહેશે</p>
               </div>
             </div>
             <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/90 text-teal-800 text-xs font-bold rounded-full border border-teal-200/80 shadow-2xs">
@@ -269,15 +274,18 @@
                   <input type="text" id="formSchoolName" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ <span class="text-rose-500">*</span></label>
-                  <input type="date" id="formReportDate" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                  <label class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>રિપોર્ટ ભર્યા તારીખ <span class="text-rose-500">*</span></span>
+                    <span id="dispFormReportDate" class="text-[11px] font-bold text-teal-700 roboto-font"></span>
+                  </label>
+                  <input type="date" lang="en-GB" id="formReportDate" onchange="updateFormDateBadges()" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
                 </div>
               </div>
             </div>
 
             <div class="bg-emerald-50/45 border border-emerald-200/70 rounded-2xl p-4 space-y-3.5">
               <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900 border-b border-emerald-200/60 pb-2">
-                <span>🗓️</span><span>૨. રજાનો પ્રકાર અને તારીખો</span>
+                <span>🗓️</span><span>૨. રજાનો પ્રકાર અને તારીખો (dd/mm/yyyy)</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
@@ -285,12 +293,18 @@
                   <select id="formLeaveType" onchange="evaluateLiveLeaveQuota()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none"></select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ થયા તારીખ <span class="text-rose-500">*</span></label>
-                  <input type="date" id="formStartDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                  <label class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>રજા શરૂ થયા તારીખ <span class="text-rose-500">*</span></span>
+                    <span id="dispFormStartDate" class="text-[11px] font-bold text-emerald-800 roboto-font"></span>
+                  </label>
+                  <input type="date" lang="en-GB" id="formStartDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી ? તારીખ <span class="text-rose-500">*</span></label>
-                  <input type="date" id="formEndDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
+                  <label class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>કયા સુધી ? તારીખ <span class="text-rose-500">*</span></span>
+                    <span id="dispFormEndDate" class="text-[11px] font-bold text-emerald-800 roboto-font"></span>
+                  </label>
+                  <input type="date" lang="en-GB" id="formEndDate" onchange="calculateFormLeaveDays()" required class="w-full h-11 border border-emerald-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold roboto-font text-slate-800 outline-none">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">કુલ કેટલા દિવસ રજા <span class="text-rose-500">*</span></label>
@@ -367,9 +381,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-200/70 items-center">
               <div class="sm:col-span-6 flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-600 whitespace-nowrap">તારીખ:</span>
-                <input type="date" id="myStartDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
+                <input type="date" lang="en-GB" id="myStartDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
                 <span class="text-xs font-bold text-slate-400">થી</span>
-                <input type="date" id="myEndDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
+                <input type="date" lang="en-GB" id="myEndDateFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-2.5 text-xs bg-white roboto-font font-semibold">
               </div>
               <div class="sm:col-span-4">
                 <select id="myLeaveTypeFilter" onchange="applyMyLeavesFilters()" class="w-full h-10 border border-slate-300 rounded-xl px-3 text-xs bg-white font-semibold text-slate-700">
@@ -462,7 +476,7 @@
             <div class="flex items-center gap-2">
               <span class="text-rose-500 text-lg">📍</span><h2 class="text-sm sm:text-base font-bold text-slate-800">સમયગાળો અને સત્ર પસંદ કરો:</h2>
             </div>
-            <span class="text-xs font-bold text-indigo-600">Realtime સિંક સક્રિય</span>
+            <span class="text-xs font-bold text-indigo-600">તારીખ ફોર્મેટ: dd/mm/yyyy</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
@@ -481,9 +495,9 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-center">
             <div class="lg:col-span-6 flex items-center gap-2">
               <span class="text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap">ચોક્કસ તારીખ:</span>
-              <input type="date" id="startDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
+              <input type="date" lang="en-GB" id="startDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
               <span class="text-xs font-bold text-slate-400">થી</span>
-              <input type="date" id="endDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
+              <input type="date" lang="en-GB" id="endDateFilter" onchange="applyFilters()" class="w-full h-11 border border-slate-300 rounded-xl px-3 text-xs sm:text-sm bg-white roboto-font font-semibold">
             </div>
             <div class="lg:col-span-6 flex items-center gap-2">
               <div class="relative flex-1">
@@ -555,7 +569,7 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-1">જિલ્લો</label><input type="text" id="saDistrict" placeholder="અમદાવાદ" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">મોબાઈલ</label><input type="text" id="saMobile" placeholder="9033234525" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">સ્થિતિ *</label><select id="saStatus" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-bold bg-white"><option value="Active">Active (ચાલુ)</option><option value="Suspended">Suspended (સ્થગિત)</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">એક્સપાયરી તારીખ *</label><input type="date" id="saExpiryIso" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">એક્સપાયરી તારીખ *</label><input type="date" lang="en-GB" id="saExpiryIso" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
           <button type="button" onclick="closeModalWithHistory('superAdminSchoolModal')" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl">રદ કરો</button>
@@ -654,11 +668,11 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-1">હોદ્દો *</label><select id="editRepDesignation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન *</label><select id="editRepSalutation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"><option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option><option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option><option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું નામ *</label><input type="text" id="editRepSchool" required class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ *</label><input type="date" id="editRepReportDate" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ *</label><input type="date" lang="en-GB" id="editRepReportDate" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">રજાનો પ્રકાર *</label><select id="editRepLeaveType" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન કરનાર *</label><select id="editRepSubTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ તારીખ *</label><input type="date" id="editRepStartDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી તારીખ *</label><input type="date" id="editRepEndDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ તારીખ *</label><input type="date" lang="en-GB" id="editRepStartDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી તારીખ *</label><input type="date" lang="en-GB" id="editRepEndDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">કુલ દિવસ *</label><div class="flex items-center gap-2"><input type="number" step="0.5" min="0.5" id="editRepDays" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold text-center"><button type="button" onclick="setEditModalHalfDay()" class="h-11 px-3 bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold">૦.૫</button></div></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">કારણ *</label><input type="text" id="editRepReason" required class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
         </div>
@@ -772,8 +786,8 @@
         <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-3">
           <div class="flex items-center justify-between pb-1 border-b border-slate-200"><span class="font-bold text-slate-800">🔍 ડેટા ફિલ્ટર્સ:</span><span id="modalLiveCountBadge" class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-0.5 rounded-full roboto-font">0 રેકોર્ડ્સ</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">શરૂઆત તારીખ</label><input type="date" id="modalStartDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">અંતિમ તારીખ</label><input type="date" id="modalEndDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">શરૂઆત તારીખ</label><input type="date" lang="en-GB" id="modalStartDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-0.5">અંતિમ તારીખ</label><input type="date" lang="en-GB" id="modalEndDate" onchange="updateModalRecordCount()" class="w-full h-10 border border-slate-300 rounded-xl px-2 text-xs roboto-font"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
             <div class="border bg-white rounded-lg p-2"><div class="flex justify-between mb-1 pb-1 border-b"><span class="font-bold text-xs">શિક્ષક</span><button onclick="toggleModalCheck('modalTeacherCheck')" class="text-[10px] text-indigo-600 font-bold">બધા</button></div><div id="modalTeacherList" class="modal-scroll space-y-1"></div></div>
@@ -880,8 +894,8 @@
               <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">શિક્ષક *</label><select id="quotaTeacherSelect" class="w-full h-10 border rounded-xl px-2 text-xs bg-white font-semibold"></select></div>
               <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">રજા પ્રકાર *</label><select id="quotaTypeSelect" class="w-full h-10 border rounded-xl px-2 text-xs bg-white font-semibold"></select></div>
               <div><label class="block text-[11px] font-bold mb-0.5">દિવસો *</label><input type="number" step="0.5" id="quotaDaysInput" placeholder="19" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font font-bold text-center"></div>
-              <div><label class="block text-[11px] font-bold mb-0.5">ક્યારથી *</label><input type="date" id="quotaStartInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
-              <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">ક્યાં સુધી *</label><input type="date" id="quotaEndInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
+              <div><label class="block text-[11px] font-bold mb-0.5">ક્યારથી *</label><input type="date" lang="en-GB" id="quotaStartInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
+              <div class="lg:col-span-2"><label class="block text-[11px] font-bold mb-0.5">ક્યાં સુધી *</label><input type="date" lang="en-GB" id="quotaEndInput" class="w-full h-10 border rounded-xl px-2 text-xs bg-white roboto-font"></div>
               <div class="lg:col-span-3"><label class="block text-[11px] font-bold mb-0.5">નોંધ</label><input type="text" id="quotaNoteInput" placeholder="BLO સર્ટિફિકેટ" class="w-full h-10 border rounded-xl px-3 text-xs bg-white"></div>
               <div class="lg:col-span-1 flex items-end"><button type="button" onclick="submitIndividualQuota()" class="w-full h-10 bg-teal-700 text-white font-bold text-xs rounded-xl shadow">💾 સેવ</button></div>
             </div>
@@ -1087,13 +1101,20 @@
       return Array.from(new Set(parseEmailList(emailStr))).join(', ');
     }
 
+    // ફરજિયાત dd/mm/yyyy ફોર્મેટર (કોઈપણ ફોન/બ્રાઉઝર સેટિંગ્સ માટે એકસરખું)
     function toDDMMYYYY(val) {
       if (!val) return '';
       const trimmed = val.toString().trim();
       const iso = trimmed.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
       if (iso) return `${iso[3].padStart(2, '0')}/${iso[2].padStart(2, '0')}/${iso[1]}`;
       const dmy = trimmed.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-      if (dmy) return `${dmy[1].padStart(2, '0')}/${dmy[2].padStart(2, '0')}/${dmy[3]}`;
+      if (dmy) {
+        let p1 = parseInt(dmy[1], 10), p2 = parseInt(dmy[2], 10);
+        if (p2 > 12 && p1 <= 12) {
+          return `${String(p2).padStart(2, '0')}/${String(p1).padStart(2, '0')}/${dmy[3]}`;
+        }
+        return `${String(p1).padStart(2, '0')}/${String(p2).padStart(2, '0')}/${dmy[3]}`;
+      }
       return trimmed;
     }
 
@@ -1103,7 +1124,13 @@
       const iso = trimmed.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
       if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
       const dmy = trimmed.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      if (dmy) {
+        let p1 = parseInt(dmy[1], 10), p2 = parseInt(dmy[2], 10);
+        if (p2 > 12 && p1 <= 12) {
+          return `${dmy[3]}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
+        }
+        return `${dmy[3]}-${String(p2).padStart(2, '0')}-${String(p1).padStart(2, '0')}`;
+      }
       return '';
     }
 
@@ -1128,7 +1155,6 @@
       return rules;
     }
 
-    // Firebase Realtime Database Key માં ટપકું (.) માન્ય ન હોવાથી સુરક્ષિત કન્વર્ઝન
     function encodeRtdbKey(key) {
       return (key || '').toString().replace(/\./g, '__DOT__').replace(/[#$[\]\/]/g, '_');
     }
@@ -1294,7 +1320,7 @@
           document.getElementById('blockedSchoolTitle').innerText = targetSchool.schoolName;
           document.getElementById('blockedSchoolMessage').innerText = 'શાળાનું સબસ્ક્રિપ્શન સમાપ્ત અથવા સ્થગિત છે. રીન્યુ કરવા સુપર એડમિનનો સંપર્ક કરો.';
           document.getElementById('blockedDiseText').innerText = targetSchool.dise;
-          document.getElementById('blockedExpiryText').innerText = targetSchool.expiryDisplay;
+          document.getElementById('blockedExpiryText').innerText = toDDMMYYYY(targetSchool.expiryIso || targetSchool.expiryDisplay);
           if (btn) { btn.disabled = false; btn.innerHTML = origBtnHTML; }
           return;
         }
@@ -1348,6 +1374,14 @@
         allRecords = (db.records || []).filter(Boolean).map((r, idx) => {
           const id = r.id || (idx + 1);
           const isoDate = r.startDateIso || toInputISO(r.startDateDisplay);
+          const endIsoDate = toInputISO(r.endDateDisplay) || isoDate;
+          const repIsoDate = toInputISO(r.reportDate) || isoDate;
+
+          const startDisp = toDDMMYYYY(isoDate || r.startDateDisplay);
+          const endDisp = toDDMMYYYY(endIsoDate || r.endDateDisplay || startDisp);
+          const repDisp = toDDMMYYYY(repIsoDate || r.reportDate || startDisp);
+          const tsDisp = toDDMMYYYY(r.timestamp || repDisp);
+
           const year = isoDate ? isoDate.substring(0, 4) : '';
           const month = isoDate ? isoDate.substring(5, 7) : '';
           if (year) yrSet.add(year);
@@ -1362,20 +1396,25 @@
           }
 
           return {
-            ...r, id, startDateIso: isoDate, year, month, acadStartYear, academicYear,
+            ...r, id, startDateIso: isoDate,
+            startDateDisplay: startDisp,
+            endDateDisplay: endDisp,
+            reportDate: repDisp,
+            timestamp: tsDisp,
+            year, month, acadStartYear, academicYear,
             days: parseFloat(r.days) || 0,
             fullRow: {
-              'Timestamp': r.timestamp || r.reportDate || r.startDateDisplay,
+              'Timestamp': tsDisp,
               'Email address': r.email || '',
               'શિક્ષકશ્રીનું નામ': r.teacher || '',
               'હોદ્દો': r.designation || 'આ. શિ.',
               'સંબોધન': r.salutation || 'માનનીય આચાર્યશ્રી',
               'શાળાનું નામ': r.school || targetSchool.schoolName,
-              'રિપોર્ટ ભર્યા તારીખ': r.reportDate || r.startDateDisplay,
+              'રિપોર્ટ ભર્યા તારીખ': repDisp,
               'રજાનો પ્રકાર': r.leaveType || '',
               'રજા માંગવાનું કારણ': r.reason || '',
-              'રજા શરૂ થયા તારીખ': r.startDateDisplay || '',
-              'કયા સુધી ? તારીખ': r.endDateDisplay || r.startDateDisplay || '',
+              'રજા શરૂ થયા તારીખ': startDisp,
+              'કયા સુધી ? તારીખ': endDisp,
               'કુલ કેટલા દિવસ રજા': r.days || 0,
               'વર્ગ સંચાલન કરનાર શિક્ષક': r.substituteTeacher || r.teacher || ''
             }
@@ -1469,6 +1508,18 @@
       if (prof.school) document.getElementById('formSchoolName').value = prof.school.trim();
     }
 
+    function updateFormDateBadges() {
+      const rVal = document.getElementById('formReportDate')?.value || '';
+      const sVal = document.getElementById('formStartDate')?.value || '';
+      const eVal = document.getElementById('formEndDate')?.value || '';
+      const dR = document.getElementById('dispFormReportDate');
+      const dS = document.getElementById('dispFormStartDate');
+      const dE = document.getElementById('dispFormEndDate');
+      if (dR) dR.innerText = rVal ? `(${toDDMMYYYY(rVal)})` : '';
+      if (dS) dS.innerText = sVal ? `(${toDDMMYYYY(sVal)})` : '';
+      if (dE) dE.innerText = eVal ? `(${toDDMMYYYY(eVal)})` : '';
+    }
+
     function setupLeaveEntryForm() {
       document.getElementById('teacherFormEmailLabel').innerText = currentUserEmail;
       if (currentSchoolInfo?.schoolName) document.getElementById('formSchoolName').value = currentSchoolInfo.schoolName;
@@ -1498,6 +1549,7 @@
       if (!document.getElementById('formEndDate').value) document.getElementById('formEndDate').value = todayIso;
       if (!document.getElementById('formTotalDays').value) document.getElementById('formTotalDays').value = 1;
 
+      updateFormDateBadges();
       onFormTeacherChange();
     }
 
@@ -1512,10 +1564,17 @@
       const eVal = document.getElementById('formEndDate').value;
       const daysInp = document.getElementById('formTotalDays');
       if (sVal && eVal && daysInp) {
-        if (eVal < sVal) { document.getElementById('formEndDate').value = sVal; daysInp.value = 1; evaluateLiveLeaveQuota(); return; }
+        if (eVal < sVal) {
+          document.getElementById('formEndDate').value = sVal;
+          daysInp.value = 1;
+          updateFormDateBadges();
+          evaluateLiveLeaveQuota();
+          return;
+        }
         const diffDays = Math.round((new Date(eVal) - new Date(sVal)) / 86400000) + 1;
         daysInp.value = diffDays > 0 ? diffDays : 1;
       }
+      updateFormDateBadges();
       evaluateLiveLeaveQuota();
     }
 
@@ -1523,6 +1582,7 @@
       const sVal = document.getElementById('formStartDate').value;
       if (sVal) document.getElementById('formEndDate').value = sVal;
       document.getElementById('formTotalDays').value = 0.5;
+      updateFormDateBadges();
       evaluateLiveLeaveQuota();
     }
 
@@ -1603,6 +1663,7 @@
         document.getElementById('formStartDate').value = t;
         document.getElementById('formEndDate').value = t;
         document.getElementById('formTotalDays').value = 1;
+        updateFormDateBadges();
         evaluateLiveLeaveQuota();
       }, 10);
     }
@@ -1644,7 +1705,7 @@
         });
 
         await saveSchoolDbRtdb(currentSchoolDise, db);
-        alert(`✅ ${teacherName} નો રજા રિપોર્ટ સફળતાપૂર્વક સેવ થઈ ગયો છે!`);
+        alert(`✅ ${teacherName} નો રજા રિપોર્ટ (${toDDMMYYYY(startDateIso)} થી ${toDDMMYYYY(endDateIso)}) સફળતાપૂર્વક સેવ થઈ ગયો છે!`);
         resetLeaveEntryForm();
         await loadData(false);
       } catch (err) {
@@ -1744,8 +1805,8 @@
         tbody.innerHTML = myFilteredRecords.map((r, idx) => `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 text-center num-font font-semibold text-slate-600">${idx + 1}</td>
-            <td class="p-2.5 num-font font-medium whitespace-nowrap">${r.startDateDisplay}</td>
-            <td class="p-2.5 num-font font-medium whitespace-nowrap">${r.endDateDisplay}</td>
+            <td class="p-2.5 num-font font-medium whitespace-nowrap">${toDDMMYYYY(r.startDateIso || r.startDateDisplay)}</td>
+            <td class="p-2.5 num-font font-medium whitespace-nowrap">${toDDMMYYYY(r.endDateDisplay)}</td>
             <td class="p-2.5 font-bold text-indigo-900">${r.leaveType}</td>
             <td class="p-2.5 text-center num-font font-bold">${r.days}</td>
             <td class="p-2.5 text-slate-600">${r.reason}</td>
@@ -1768,6 +1829,8 @@
         const sortedSlips = [...currentFilteredRecords].sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
         sortedSlips.forEach((r, idx) => {
           const slipId = r.id !== undefined ? r.id : (idx + 1);
+          const sDisp = toDDMMYYYY(r.startDateIso || r.startDateDisplay);
+          const eDisp = toDDMMYYYY(r.endDateDisplay);
           container.innerHTML += `
             <label class="flex items-start justify-between p-3 rounded-2xl border border-slate-200/80 hover:bg-orange-50/50 cursor-pointer gap-2">
               <div class="flex items-start gap-3 flex-1 min-w-0">
@@ -1781,7 +1844,7 @@
                 </div>
               </div>
               <div class="text-right whitespace-nowrap pl-2">
-                <div class="num-font font-bold text-indigo-950 text-xs sm:text-sm">${r.startDateDisplay} થી ${r.endDateDisplay}</div>
+                <div class="num-font font-bold text-indigo-950 text-xs sm:text-sm">${sDisp} થી ${eDisp}</div>
                 <div class="text-[11px] font-bold text-orange-700 roboto-font mt-0.5">કુલ ${r.days} દિવસ</div>
               </div>
             </label>
@@ -1814,6 +1877,9 @@
         ? statsKeys.map(k => `<div>${k} : <span class="num-font font-bold text-slate-900">${stats[k]}</span></div>`).join('')
         : `<div>${record.leaveType} : <span class="num-font font-bold text-slate-900">${record.days}</span></div>`;
       const talukaDist = currentSchoolInfo?.taluka ? `તા. ${currentSchoolInfo.taluka}, જિ. ${currentSchoolInfo.district || ''}` : '';
+      const sDisp = toDDMMYYYY(record.startDateIso || record.startDateDisplay);
+      const eDisp = toDDMMYYYY(record.endDateDisplay || sDisp);
+      const rDisp = toDDMMYYYY(record.reportDate || sDisp);
 
       return `
         <div class="leave-slip-box" style="border: 2px solid #000; padding: 16px 20px; background: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
@@ -1821,12 +1887,12 @@
             <div class="slip-title" style="font-size: 16px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 6px;">રજા રિપોર્ટ</div>
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 4px;">
               <div class="slip-text-sm"><div>પ્રતિ,</div><div>માનનીય આચાર્યશ્રી,</div><div>${record.school}</div></div>
-              <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${record.school}</div><div>તારીખ: <span class="num-font">${record.reportDate || record.startDateDisplay}</span></div></div>
+              <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${record.school}</div><div>તારીખ: <span class="num-font">${rDisp}</span></div></div>
             </div>
           </div>
           <div class="slip-text-body" style="margin: 8px 0;">
             <div style="margin-bottom: 5px;"><strong>વિષય:</strong> <span class="num-font">${record.days}</span> દિવસની <strong>${record.leaveType}</strong> મેળવવા બાબત.</div>
-            <div style="text-align: justify; line-height: 1.55; text-indent: 36px;">સવિનય જણાવવાનું કે મારી <strong>તારીખ: <span class="num-font">${record.startDateDisplay}</span> થી તારીખ: <span class="num-font">${record.endDateDisplay}</span> સુધીની કુલ <span class="num-font">${record.days}</span> દિવસની ${record.leaveType}</strong> મંજૂર કરવા નમ્ર વિનંતી. મારે આ રજા ${record.reason} લેવાની છે.</div>
+            <div style="text-align: justify; line-height: 1.55; text-indent: 36px;">સવિનય જણાવવાનું કે મારી <strong>તારીખ: <span class="num-font">${sDisp}</span> થી તારીખ: <span class="num-font">${eDisp}</span> સુધીની કુલ <span class="num-font">${record.days}</span> દિવસની ${record.leaveType}</strong> મંજૂર કરવા નમ્ર વિનંતી. મારે આ રજા ${record.reason} લેવાની છે.</div>
           </div>
           <div class="slip-text-sm" style="font-weight: 600; border-top: 1px dotted #94a3b8; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 16px;">${statsHTML}</div>
           <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;" class="slip-text-sm">
@@ -2030,7 +2096,10 @@
       for (const t in tMap) if (tMap[t] > maxD) { maxD = tMap[t]; maxT = `${t} (${maxD} દિવસ)`; }
       document.getElementById('kpiTopTeacher').innerText = maxT;
 
-      document.getElementById('activeFilterDesc').innerText = `કુલ ${currentFilteredRecords.length} રજા અરજીઓ • ${totalDays} દિવસ`;
+      const sDisp = sD ? toDDMMYYYY(sD) : '';
+      const eDisp = eD ? toDDMMYYYY(eD) : '';
+      const rangeStr = (sDisp && eDisp) ? ` (${sDisp} થી ${eDisp})` : '';
+      document.getElementById('activeFilterDesc').innerText = `કુલ ${currentFilteredRecords.length} રજા અરજીઓ • ${totalDays} દિવસ${rangeStr}`;
 
       buildMatrixTable(currentFilteredRecords);
       buildCharts(currentFilteredRecords);
@@ -2069,7 +2138,7 @@
       document.getElementById('modalReportDateText').innerText = getTodayDDMMYYYY();
       document.getElementById('teacherModalActionColHead').classList.toggle('hidden', !isAdminUser);
       document.getElementById('modalTableBody').innerHTML = records.map(r => `
-        <tr><td class="p-2.5 num-font">${r.startDateDisplay}</td><td class="p-2.5 num-font">${r.endDateDisplay}</td><td class="p-2.5 font-bold text-amber-800">${r.leaveType}</td><td class="p-2.5 text-center num-font font-bold">${r.days}</td><td class="p-2.5">${r.reason}</td>
+        <tr><td class="p-2.5 num-font">${toDDMMYYYY(r.startDateIso || r.startDateDisplay)}</td><td class="p-2.5 num-font">${toDDMMYYYY(r.endDateDisplay)}</td><td class="p-2.5 font-bold text-amber-800">${r.leaveType}</td><td class="p-2.5 text-center num-font font-bold">${r.days}</td><td class="p-2.5">${r.reason}</td>
         ${isAdminUser ? `<td class="p-2 text-center capture-hide"><button onclick="openEditLeaveReportModal(${r.id})" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="confirmDeleteLeaveReport(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td>` : ''}</tr>
       `).join('');
       if (!isRefresh) openModalWithHistory('teacherModal');
@@ -2196,9 +2265,9 @@
     function renderManageReportsTable() {
       const tf = document.getElementById('manageReportTeacherFilter').value;
       const q = document.getElementById('manageReportSearchInput').value.trim().toLowerCase();
-      const filtered = [...allRecords].sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0))).filter(r => (!tf || r.teacher === tf) && (!q || `${r.teacher} ${r.startDateDisplay} ${r.leaveType} ${r.reason}`.toLowerCase().includes(q)));
+      const filtered = [...allRecords].sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0))).filter(r => (!tf || r.teacher === tf) && (!q || `${r.teacher} ${toDDMMYYYY(r.startDateIso || r.startDateDisplay)} ${r.leaveType} ${r.reason}`.toLowerCase().includes(q)));
       document.getElementById('manageReportsCountBadge').innerText = `${filtered.length} રિપોર્ટ`;
-      document.getElementById('manageReportsTableBody').innerHTML = filtered.map((r, i) => `<tr><td class="p-2.5 text-center">${i+1}</td><td class="p-2.5 font-bold">${r.teacher}</td><td class="p-2.5">${r.startDateDisplay} થી ${r.endDateDisplay}</td><td class="p-2.5">${r.leaveType}</td><td class="p-2.5 text-center">${r.days}</td><td class="p-2.5">${r.reason}</td><td class="p-2.5 text-center"><button onclick="openEditLeaveReportModal(${r.id})" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="confirmDeleteLeaveReport(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td></tr>`).join('');
+      document.getElementById('manageReportsTableBody').innerHTML = filtered.map((r, i) => `<tr><td class="p-2.5 text-center">${i+1}</td><td class="p-2.5 font-bold">${r.teacher}</td><td class="p-2.5 num-font">${toDDMMYYYY(r.startDateIso || r.startDateDisplay)} થી ${toDDMMYYYY(r.endDateDisplay)}</td><td class="p-2.5">${r.leaveType}</td><td class="p-2.5 text-center">${r.days}</td><td class="p-2.5">${r.reason}</td><td class="p-2.5 text-center"><button onclick="openEditLeaveReportModal(${r.id})" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded mr-1">✏️</button><button onclick="confirmDeleteLeaveReport(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 rounded">🗑️</button></td></tr>`).join('');
     }
     function openEditLeaveReportModal(id) {
       const rec = allRecords.find(r => r.id === id); if (!rec) return;
@@ -2291,7 +2360,7 @@
       const school = masterSchoolsList.find(s => s.dise === dise);
       if (!school) return;
       const link = buildSchoolLink(dise);
-      const msg = `*${school.schoolName}* (DISE: ${school.dise})\n\nશાળા રજા વ્યવસ્થાપન અને પત્રક વેબ એપ લિંક:\n${link}\n\n• આચાર્ય એડમિન Gmail: ${school.adminEmails}\n• સબસ્ક્રિપ્શન માન્યતા: ${school.expiryDisplay} સુધી`;
+      const msg = `*${school.schoolName}* (DISE: ${school.dise})\n\nશાળા રજા વ્યવસ્થાપન અને પત્રક વેબ એપ લિંક:\n${link}\n\n• આચાર્ય એડમિન Gmail: ${school.adminEmails}\n• સબસ્ક્રિપ્શન માન્યતા: ${toDDMMYYYY(school.expiryIso || school.expiryDisplay)} સુધી`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -2328,7 +2397,7 @@
           <td class="p-2.5 text-center">${s.district||'-'}</td>
           <td class="p-2.5 text-center roboto-font">${s.mobile||'-'}</td>
           <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span></td>
-          <td class="p-2.5 text-center roboto-font font-bold">${s.expiryDisplay}</td>
+          <td class="p-2.5 text-center roboto-font font-bold">${toDDMMYYYY(s.expiryIso || s.expiryDisplay)}</td>
           <td class="p-2.5 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1">
               <button type="button" onclick="copySchoolWebAppLink('${safeDise}')" class="w-7 h-7 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="લિંક કોપી કરો">📋</button>
@@ -2375,7 +2444,7 @@
       closeModalWithHistory('superAdminSchoolModal'); await loadData(false); alert('✅ શાળા સેવ થઈ ગઈ!');
     }
     function openSuperAdminExpiryModal() {
-      document.getElementById('saExpiryListBody').innerHTML = masterSchoolsList.map(s => `<div class="py-2 flex justify-between items-center"><div><strong>${s.schoolName}</strong> (${s.dise})</div><div class="flex gap-2"><input type="date" id="exp_${s.dise}" value="${s.expiryIso}" class="border rounded px-2 h-9"><button onclick="saveSaExpiry('${s.dise}')" class="px-3 h-9 bg-amber-600 text-white rounded font-bold text-xs">અપડેટ</button></div></div>`).join('');
+      document.getElementById('saExpiryListBody').innerHTML = masterSchoolsList.map(s => `<div class="py-2 flex justify-between items-center"><div><strong>${s.schoolName}</strong> (${s.dise})</div><div class="flex gap-2"><input type="date" lang="en-GB" id="exp_${s.dise}" value="${s.expiryIso}" class="border rounded px-2 h-9"><button onclick="saveSaExpiry('${s.dise}')" class="px-3 h-9 bg-amber-600 text-white rounded font-bold text-xs">અપડેટ</button></div></div>`).join('');
       openModalWithHistory('superAdminExpiryModal');
     }
     async function saveSaExpiry(dise) {
@@ -2409,7 +2478,7 @@
       const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(activeModalTeacher.slice(0, 25));
       ws.addRow([`શિક્ષક: ${activeModalTeacher}`]);
       ws.addRow(['શરૂઆત તારીખ', 'ક્યાં સુધી', 'રજા પ્રકાર', 'દિવસ', 'કારણ']);
-      records.forEach(r => ws.addRow([r.startDateDisplay, r.endDateDisplay, r.leaveType, r.days, r.reason]));
+      records.forEach(r => ws.addRow([toDDMMYYYY(r.startDateIso || r.startDateDisplay), toDDMMYYYY(r.endDateDisplay), r.leaveType, r.days, r.reason]));
       downloadBlobFile(new Blob([await wb.xlsx.writeBuffer()]), `${activeModalTeacher}_રજા.xlsx`);
     }
 
