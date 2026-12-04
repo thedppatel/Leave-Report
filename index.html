@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-title" content="રજા રિપોર્ટ">
   <title>શાળા રજા વ્યવસ્થાપન અને પત્રક પોર્ટલ</title>
 
-  <!-- રજા રિપોર્ટ માટે આકર્ષક કસ્ટમ એપ આઈકોન -->
+  <!-- રજા રિપોર્ટ માટે આકર્ષક કસ્ટમ એપ આઈકોન & PWA Manifest -->
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='55%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%233730a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Crect x='24' y='28' width='64' height='74' rx='10' fill='%23ffffff'/%3E%3Crect x='24' y='28' width='64' height='20' rx='10' fill='%23f59e0b'/%3E%3Crect x='24' y='40' width='64' height='8' fill='%23f59e0b'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23fef3c7'/%3E%3Ccircle cx='72' cy='26' r='5' fill='%23fef3c7'/%3E%3Crect x='34' y='58' width='36' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='70' width='44' height='6' rx='3' fill='%23cbd5e1'/%3E%3Crect x='34' y='82' width='28' height='6' rx='3' fill='%23cbd5e1'/%3E%3Ccircle cx='88' cy='88' r='22' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M78 88l7 7 14-14' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link id="dynamicAppleIcon" rel="apple-touch-icon" href="">
- <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest.json">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -259,19 +259,23 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">હોદ્દો <span class="text-rose-500">*</span></label>
-                  <select id="formDesignation" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none"></select>
+                  <select id="formDesignation" onchange="onFormSalutationOrDesigChange()" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none"></select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન <span class="text-rose-500">*</span></label>
-                  <select id="formSalutation" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન (પ્રતિ,) <span class="text-rose-500">*</span></label>
+                  <select id="formSalutation" onchange="onFormSalutationOrDesigChange()" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
                     <option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option>
                     <option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option>
                     <option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option>
                   </select>
                 </div>
-                <div class="sm:col-span-2 lg:col-span-3">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું નામ <span class="text-rose-500">*</span></label>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">પોતાની શાળાનું નામ (જમણી બાજુ નામ નીચે) <span class="text-rose-500">*</span></label>
                   <input type="text" id="formSchoolName" required class="w-full h-11 border border-sky-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
+                </div>
+                <div id="formRecipientSchoolBox" class="hidden">
+                  <label class="block text-xs font-bold text-indigo-800 mb-1">પે. સેન્ટર / કચેરી શાળા (પ્રતિ નીચે) <span class="text-rose-500">*</span></label>
+                  <input type="text" id="formRecipientSchool" placeholder="દા.ત. કણભા પ્રાથમિક શાળા" class="w-full h-11 border border-indigo-300 rounded-xl px-3 text-xs sm:text-sm bg-indigo-50/40 font-semibold text-indigo-950 outline-none">
                 </div>
                 <div>
                   <label class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
@@ -323,7 +327,7 @@
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન કરનાર શિક્ષક <span class="text-rose-500">*</span></label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન / ચાર્જ સંભાળનાર <span class="text-rose-500">*</span></label>
                   <select id="formSubstituteTeacher" required class="w-full h-11 border border-indigo-200 rounded-xl px-3 text-xs sm:text-sm bg-white font-semibold text-slate-800 outline-none">
                     <option value="">-- શિક્ષક પસંદ કરો --</option>
                   </select>
@@ -564,12 +568,13 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-1">DISE કોડ (૧૧ અંક) *</label><input type="text" id="saDiseCode" required placeholder="24070607601" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-bold roboto-font"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું પૂરું નામ *</label><input type="text" id="saSchoolName" required placeholder="ઝાણું પ્રાથમિક શાળા" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
           <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">આચાર્ય એડમિન Gmail *</label><input type="text" id="saAdminEmails" required placeholder="principal@gmail.com" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">સી.આર.સી.</label><input type="text" id="saCrc" placeholder="કણભા" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">સી.આર.સી. (ક્લસ્ટર)</label><input type="text" id="saCrc" placeholder="કણભા" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">પે. સેન્ટર શાળાનું નામ (આચાર્ય રિપોર્ટ માટે)</label><input type="text" id="saPayCenterSchool" placeholder="કણભા પ્રાથમિક શાળા" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">તાલુકો</label><input type="text" id="saTaluka" placeholder="દસ્ક્રોઇ" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">જિલ્લો</label><input type="text" id="saDistrict" placeholder="અમદાવાદ" class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">મોબાઈલ</label><input type="text" id="saMobile" placeholder="9033234525" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">આચાર્ય મોબાઈલ (WhatsApp)</label><input type="text" id="saMobile" placeholder="9033234525" class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">સ્થિતિ *</label><select id="saStatus" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-bold bg-white"><option value="Active">Active (ચાલુ)</option><option value="Suspended">Suspended (સ્થગિત)</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">એક્સપાયરી તારીખ *</label><input type="date" lang="en-GB" id="saExpiryIso" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">એક્સપાયરી તારીખ *</label><input type="date" lang="en-GB" id="saExpiryIso" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
           <button type="button" onclick="closeModalWithHistory('superAdminSchoolModal')" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl">રદ કરો</button>
@@ -666,15 +671,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">શિક્ષકશ્રીનું નામ *</label><select id="editRepTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">હોદ્દો *</label><select id="editRepDesignation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન *</label><select id="editRepSalutation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"><option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option><option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option><option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">શાળાનું નામ *</label><input type="text" id="editRepSchool" required class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">સંબોધન (પ્રતિ,) *</label><select id="editRepSalutation" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"><option value="માનનીય આચાર્યશ્રી">માનનીય આચાર્યશ્રી</option><option value="માનનીય પે. સેન્ટર આચાર્યશ્રી">માનનીય પે. સેન્ટર આચાર્યશ્રી</option><option value="માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી">માનનીય તાલુકા પ્રાથમિક શિક્ષણાધિકારીશ્રી</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">પોતાની શાળાનું નામ *</label><input type="text" id="editRepSchool" required class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">પે. સેન્ટર / કચેરી શાળા (જો હોય તો)</label><input type="text" id="editRepRecipientSchool" placeholder="કણભા પ્રાથમિક શાળા" class="w-full h-11 border border-slate-300 rounded-xl px-3 font-semibold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">રિપોર્ટ ભર્યા તારીખ *</label><input type="date" lang="en-GB" id="editRepReportDate" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-semibold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">રજાનો પ્રકાર *</label><select id="editRepLeaveType" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન કરનાર *</label><select id="editRepSubTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">વર્ગ સંચાલન / ચાર્જ સંભાળનાર *</label><select id="editRepSubTeacher" required class="w-full h-11 border border-slate-300 rounded-xl px-3 bg-white font-semibold"></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">રજા શરૂ તારીખ *</label><input type="date" lang="en-GB" id="editRepStartDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">કયા સુધી તારીખ *</label><input type="date" lang="en-GB" id="editRepEndDate" onchange="calcEditModalDays()" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold"></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">કુલ દિવસ *</label><div class="flex items-center gap-2"><input type="number" step="0.5" min="0.5" id="editRepDays" required class="w-full h-11 border border-slate-300 rounded-xl px-3 roboto-font font-bold text-center"><button type="button" onclick="setEditModalHalfDay()" class="h-11 px-3 bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold">૦.૫</button></div></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">કારણ *</label><input type="text" id="editRepReason" required class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">કારણ *</label><input type="text" id="editRepReason" required class="w-full h-11 border border-slate-300 rounded-xl px-3"></div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
           <button type="button" onclick="closeModalWithHistory('editLeaveReportModal')" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl">રદ કરો</button>
@@ -922,11 +928,41 @@
     </div>
   </div>
 
+  <!-- ૯. આચાર્ય માટે લાઈવ રિયલ-ટાઈમ નોટિફિકેશન બેનર -->
+  <div id="liveLeaveAlertBanner" class="hidden fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 bg-emerald-950 text-white rounded-2xl shadow-2xl border-2 border-emerald-400 p-4 transition-all no-print">
+    <div class="flex items-start gap-3">
+      <div class="text-2xl animate-bounce">🔔</div>
+      <div class="flex-1 text-xs sm:text-sm">
+        <div class="font-bold text-emerald-300 text-sm mb-1">નવી રજા અરજી આવી છે!</div>
+        <div id="liveAlertText" class="leading-relaxed text-white"></div>
+      </div>
+      <button onclick="document.getElementById('liveLeaveAlertBanner').classList.add('hidden')" class="text-emerald-200 hover:text-white font-bold text-lg leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- ૧૦. રજા સબમિટ થયા પછી WhatsApp એલર્ટ મોકલવાનું પોપઅપ -->
+  <div id="whatsappNotifyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-200 text-center space-y-4">
+      <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto">✅</div>
+      <h3 class="text-lg font-bold text-slate-800">રજા રિપોર્ટ સફળતાપૂર્વક સબમિટ થઈ ગયો!</h3>
+      <p id="waModalSubText" class="text-xs sm:text-sm text-slate-600">આચાર્યશ્રીને તાત્કાલિક જાણ કરવા માટે નીચેના બટન પર ક્લિક કરી WhatsApp પર રજાની વિગત મોકલો:</p>
+      <div id="waPreviewBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left text-xs text-slate-700 whitespace-pre-line roboto-font"></div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <a id="sendPrincipalWaBtn" href="#" target="_blank" onclick="document.getElementById('whatsappNotifyModal').classList.add('hidden')" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md">
+          <span>📲</span><span>WhatsApp પર જાણ કરો</span>
+        </a>
+        <button type="button" onclick="document.getElementById('whatsappNotifyModal').classList.add('hidden')" class="py-3 px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-2xl text-sm">
+          બંધ કરો
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================================================================== -->
   <!-- FIREBASE REALTIME DATABASE CONFIGURATION & COMPLETE ENGINE         -->
   <!-- ================================================================== -->
   <script>
-    // 1. Dynamic App Icon & PWA Manifest Generator
+    // 1. Dynamic Apple Touch Icon Generator
     (function setupCustomLeaveAppIcons() {
       try {
         const canvas = document.createElement('canvas');
@@ -987,26 +1023,15 @@
         const pngDataUrl = canvas.toDataURL('image/png');
         const appleIcon = document.getElementById('dynamicAppleIcon');
         if (appleIcon) appleIcon.href = pngDataUrl;
-
-        const manifestObj = {
-          name: 'શાળા રજા વ્યવસ્થાપન પોર્ટલ',
-          short_name: 'રજા રિપોર્ટ',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#eef4f6',
-          theme_color: '#0f766e',
-          icons: [
-            { src: pngDataUrl, sizes: '192x192', type: 'image/png' },
-            { src: pngDataUrl, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const manifestEl = document.getElementById('dynamicManifest');
-        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
       } catch (e) {}
     })();
 
-    // 2. Your Firebase Project Configuration (Realtime Database - asia-southeast1)
+    // Service Worker Registration for PWA Install
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // 2. Firebase Project Configuration (Realtime Database - asia-southeast1)
     const firebaseConfig = {
       apiKey: "AIzaSyDAyj6IgceC7tcMMzOjEzhQLino6i2izM8",
       authDomain: "leave-report-6d4a5.firebaseapp.com",
@@ -1101,7 +1126,6 @@
       return Array.from(new Set(parseEmailList(emailStr))).join(', ');
     }
 
-    // ફરજિયાત dd/mm/yyyy ફોર્મેટર (કોઈપણ ફોન/બ્રાઉઝર સેટિંગ્સ માટે એકસરખું)
     function toDDMMYYYY(val) {
       if (!val) return '';
       const trimmed = val.toString().trim();
@@ -1144,6 +1168,15 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function getAcademicYearFromIso(isoStr) {
+      if (!isoStr || isoStr.length < 7) return null;
+      const parts = isoStr.split('-');
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(y) || isNaN(m)) return null;
+      return (m >= 6) ? y : (y - 1);
+    }
+
     function buildDefaultLeaveRules(leaveTypesList) {
       const rules = {};
       (leaveTypesList || DEFAULT_LEAVE_TYPES).forEach(l => {
@@ -1170,6 +1203,16 @@
       const out = {};
       Object.keys(obj || {}).forEach(k => { out[decodeRtdbKey(k)] = obj[k]; });
       return out;
+    }
+
+    function getDefaultPayCenterSchool(schoolMeta) {
+      if (!schoolMeta) return 'કણભા પ્રાથમિક શાળા';
+      if (schoolMeta.payCenterSchool && schoolMeta.payCenterSchool.trim()) return schoolMeta.payCenterSchool.trim();
+      if (schoolMeta.crc && schoolMeta.crc.trim()) {
+        const c = schoolMeta.crc.trim();
+        return c.includes('શાળા') ? c : `${c} પ્રાથમિક શાળા`;
+      }
+      return 'કણભા પ્રાથમિક શાળા';
     }
 
     const ALL_MODAL_IDS = [
@@ -1235,6 +1278,7 @@
           schoolName: 'ઝાણું પ્રાથમિક શાળા',
           adminEmails: 'ahm06zanu@gmail.com, thedppatel@gmail.com',
           crc: 'કણભા',
+          payCenterSchool: 'કણભા પ્રાથમિક શાળા',
           taluka: 'દસ્ક્રોઇ',
           district: 'અમદાવાદ',
           mobile: '9033234525',
@@ -1388,12 +1432,8 @@
           if (r.teacher) histSet.add(r.teacher);
           if (r.leaveType) ltSet.add(r.leaveType);
 
-          let acadStartYear = null, academicYear = '';
-          if (isoDate && isoDate.length >= 7) {
-            const y = parseInt(isoDate.substring(0, 4)), m = parseInt(isoDate.substring(5, 7));
-            acadStartYear = (m >= 6) ? y : (y - 1);
-            academicYear = `${acadStartYear}-${acadStartYear + 1}`;
-          }
+          const acadStartYear = getAcademicYearFromIso(isoDate);
+          const academicYear = acadStartYear ? `${acadStartYear}-${acadStartYear + 1}` : '';
 
           return {
             ...r, id, startDateIso: isoDate,
@@ -1432,20 +1472,21 @@
           document.getElementById('tabBtnSuperAdmin').classList.remove('hidden');
           document.getElementById('tabBtnAdmin').classList.remove('hidden');
           renderMasterSchoolsTable();
-          switchMainTab('superadmin');
+          if (isFromGate) switchMainTab('superadmin');
         } else if (isAdminUser) {
           document.getElementById('tabBtnSuperAdmin').classList.add('hidden');
           document.getElementById('tabBtnAdmin').classList.remove('hidden');
-          switchMainTab('admin');
+          if (isFromGate) switchMainTab('admin');
         } else {
           document.getElementById('tabBtnSuperAdmin').classList.add('hidden');
           document.getElementById('tabBtnAdmin').classList.add('hidden');
-          switchMainTab('teacher');
+          if (isFromGate) switchMainTab('teacher');
         }
 
         setupLeaveEntryForm();
         setupMyLeavesSection();
         if (isAdminUser) setupAdminDashboard();
+        startRealtimeLeaveListener(targetSchool.dise);
       } catch (err) {
         if (errBox) { errBox.innerText = '❌ ' + (err.message || err); errBox.classList.remove('hidden'); }
         else alert(err.message || err);
@@ -1500,12 +1541,45 @@
       matchedOpt.selected = true;
     }
 
+    function onFormSalutationOrDesigChange() {
+      const sal = document.getElementById('formSalutation')?.value || '';
+      const desig = document.getElementById('formDesignation')?.value || '';
+      const recBox = document.getElementById('formRecipientSchoolBox');
+      const recInp = document.getElementById('formRecipientSchool');
+      if (!recBox || !recInp) return;
+
+      const needsPayCenter = sal.includes('પે. સેન્ટર') || sal.includes('તાલુકા') || desig.includes('મુ. શિ.');
+      if (needsPayCenter) {
+        recBox.classList.remove('hidden');
+        if (!recInp.value.trim()) {
+          recInp.value = getDefaultPayCenterSchool(currentSchoolInfo);
+        }
+      } else {
+        recBox.classList.add('hidden');
+      }
+    }
+
     function applyTeacherProfileToForm(teacherName) {
       const prof = getProfileForTeacher(teacherName);
-      if (!prof) return;
+      if (!prof) {
+        onFormSalutationOrDesigChange();
+        return;
+      }
       if (prof.designation) setSelectValueEnsureOption(document.getElementById('formDesignation'), prof.designation);
-      if (prof.salutation) setSelectValueEnsureOption(document.getElementById('formSalutation'), prof.salutation);
-      if (prof.school) document.getElementById('formSchoolName').value = prof.school.trim();
+
+      // જો આચાર્ય (મુ. શિ.) હોય તો આપોઆપ સંબોધન 'માનનીય પે. સેન્ટર આચાર્યશ્રી' સેટ કરવું
+      if ((prof.designation || '').includes('મુ. શિ.')) {
+        const defaultSal = (prof.salutation && prof.salutation !== 'માનનીય આચાર્યશ્રી')
+          ? prof.salutation
+          : 'માનનીય પે. સેન્ટર આચાર્યશ્રી';
+        setSelectValueEnsureOption(document.getElementById('formSalutation'), defaultSal);
+      } else if (prof.salutation) {
+        setSelectValueEnsureOption(document.getElementById('formSalutation'), prof.salutation);
+      }
+
+      // જમણી બાજુ નામની નીચે હંમેશા મૂળ શાળા જ આવે
+      document.getElementById('formSchoolName').value = (prof.school || currentSchoolInfo?.schoolName || '').trim();
+      onFormSalutationOrDesigChange();
     }
 
     function updateFormDateBadges() {
@@ -1523,6 +1597,7 @@
     function setupLeaveEntryForm() {
       document.getElementById('teacherFormEmailLabel').innerText = currentUserEmail;
       if (currentSchoolInfo?.schoolName) document.getElementById('formSchoolName').value = currentSchoolInfo.schoolName;
+      document.getElementById('formRecipientSchool').value = getDefaultPayCenterSchool(currentSchoolInfo);
 
       const desigSel = document.getElementById('formDesignation');
       desigSel.innerHTML = '';
@@ -1605,14 +1680,15 @@
       box.classList.remove('hidden');
 
       if (rule.mode === 'unlimited') {
-        const totalUsed = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType).reduce((s, q) => s + q.days, 0);
+        const acadStartY = getAcademicYearFromIso(startDate);
+        const acadStartIso = `${acadStartY}-06-01`, acadEndIso = `${acadStartY + 1}-05-31`;
+        const yearUsed = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType && q.startDateIso >= acadStartIso && q.startDateIso <= acadEndIso).reduce((s, q) => s + q.days, 0);
         box.className = 'rounded-2xl p-3.5 border bg-sky-50 border-sky-200 text-sky-900';
-        box.innerHTML = `<div class="font-bold">ℹ️ ${leaveType} — કોઈ વાર્ષિક મર્યાદા નથી</div><div class="mt-1 text-xs">અત્યાર સુધી ભોગવેલ: <strong class="roboto-font">${totalUsed}</strong> દિવસ.</div>`;
+        box.innerHTML = `<div class="font-bold">ℹ️ ${leaveType} — કોઈ વાર્ષિક મર્યાદા નથી (${acadStartY}-${acadStartY+1})</div><div class="mt-1 text-xs">આ શૈક્ષણિક વર્ષમાં ભોગવેલ: <strong class="roboto-font">${yearUsed}</strong> દિવસ.</div>`;
         submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       } else if (rule.mode === 'global') {
         const limit = parseFloat(rule.limit) || 0;
-        const [y, m] = startDate.split('-').map(Number);
-        const acadStartY = (m >= 6) ? y : (y - 1);
+        const acadStartY = getAcademicYearFromIso(startDate);
         const acadStartIso = `${acadStartY}-06-01`, acadEndIso = `${acadStartY + 1}-05-31`;
         const used = quotaUsageLedgerList.filter(q => q.teacher === teacher && q.leaveType === leaveType && q.startDateIso >= acadStartIso && q.startDateIso <= acadEndIso).reduce((s, q) => s + q.days, 0);
         const rem = limit - used;
@@ -1677,6 +1753,11 @@
       const endDateIso = document.getElementById('formEndDate').value;
       const reportDateIso = document.getElementById('formReportDate').value;
       const days = parseFloat(document.getElementById('formTotalDays').value) || 0;
+      const salutationVal = document.getElementById('formSalutation').value;
+      const ownSchoolVal = document.getElementById('formSchoolName').value.trim();
+      const recipientSchoolVal = (salutationVal.includes('પે. સેન્ટર') || salutationVal.includes('તાલુકા'))
+        ? (document.getElementById('formRecipientSchool').value.trim() || getDefaultPayCenterSchool(currentSchoolInfo))
+        : ownSchoolVal;
 
       const btn = document.getElementById('btnSubmitLeaveForm');
       const origHTML = btn.innerHTML;
@@ -1686,14 +1767,15 @@
         const db = await getOrInitSchoolDbRtdb(currentSchoolDise, currentSchoolInfo);
         const nextId = db.records.length > 0 ? Math.max(...db.records.map((x, i) => x.id || (i + 1))) + 1 : 1;
 
-        db.records.push({
+        const newRecordObj = {
           id: nextId,
           timestamp: getTodayDDMMYYYY(),
           email: currentUserEmail,
           teacher: teacherName,
           designation: document.getElementById('formDesignation').value,
-          salutation: document.getElementById('formSalutation').value,
-          school: document.getElementById('formSchoolName').value,
+          salutation: salutationVal,
+          school: ownSchoolVal,
+          recipientSchool: recipientSchoolVal,
           reportDate: toDDMMYYYY(reportDateIso),
           leaveType: document.getElementById('formLeaveType').value,
           days: days,
@@ -1702,12 +1784,13 @@
           endDateDisplay: toDDMMYYYY(endDateIso),
           reason: document.getElementById('formReason').value,
           substituteTeacher: document.getElementById('formSubstituteTeacher').value
-        });
+        };
 
+        db.records.push(newRecordObj);
         await saveSchoolDbRtdb(currentSchoolDise, db);
-        alert(`✅ ${teacherName} નો રજા રિપોર્ટ (${toDDMMYYYY(startDateIso)} થી ${toDDMMYYYY(endDateIso)}) સફળતાપૂર્વક સેવ થઈ ગયો છે!`);
         resetLeaveEntryForm();
         await loadData(false);
+        openWhatsAppAlertModal(newRecordObj, ownSchoolVal, currentSchoolDise);
       } catch (err) {
         alert('ભૂલ આવી: ' + err.message);
       } finally {
@@ -1779,7 +1862,6 @@
         return true;
       });
 
-      // સૌથી નવી રજા સૌથી ઉપર રહે તે મુજબ સૉર્ટિંગ
       myFilteredRecords.sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
 
       document.getElementById('myLeavesSubtitle').innerText = !matchedTeacherName
@@ -1859,15 +1941,7 @@
     function toggleSelectAllSlips(status) { document.querySelectorAll('input[name="slipRowSelect"]').forEach(c => c.checked = status); updateSelectedSlipCount(); }
     function updateSelectedSlipCount() { document.getElementById('selectedSlipsCountBadge').innerText = `${document.querySelectorAll('input[name="slipRowSelect"]:checked').length} રિપોર્ટ`; }
 
-   function getAcademicYearFromIso(isoStr) {
-      if (!isoStr || isoStr.length < 7) return null;
-      const parts = isoStr.split('-');
-      const y = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10);
-      if (isNaN(y) || isNaN(m)) return null;
-      return (m >= 6) ? y : (y - 1);
-    }
-
+    // જે તે શૈક્ષણિક વર્ષ (૧ જૂન થી ૩૧ મે) નું જ રનિંગ બેલેન્સ ગણવું
     function getTeacherRunningLeaveStats(targetRecord) {
       const targetIso = targetRecord.startDateIso || toInputISO(targetRecord.startDateDisplay);
       const targetAcadYear = getAcademicYearFromIso(targetIso);
@@ -1894,6 +1968,7 @@
       }
       return stats;
     }
+
     function generateSingleSlipHTML(record) {
       const stats = getTeacherRunningLeaveStats(record);
       const statsKeys = Object.keys(stats);
@@ -1905,13 +1980,24 @@
       const eDisp = toDDMMYYYY(record.endDateDisplay || sDisp);
       const rDisp = toDDMMYYYY(record.reportDate || sDisp);
 
+      // આચાર્ય (મુ. શિ.) અથવા પે. સેન્ટર સંબોધન માટે ડાબી બાજુ પે. સેન્ટર શાળા અને જમણી બાજુ પોતાની શાળા
+      const isPrincipalReport = (record.designation || '').includes('મુ. શિ.') || (record.salutation || '').includes('પે. સેન્ટર') || (record.salutation || '').includes('તાલુકા');
+      const leftSalutation = record.salutation || (isPrincipalReport ? 'માનનીય પે. સેન્ટર આચાર્યશ્રી' : 'માનનીય આચાર્યશ્રી');
+      const leftSchoolName = isPrincipalReport
+        ? (record.recipientSchool || getDefaultPayCenterSchool(currentSchoolInfo))
+        : (record.school || currentSchoolInfo?.schoolName || '');
+      const rightSchoolName = record.school || currentSchoolInfo?.schoolName || '';
+      const bottomCenterTitle = isPrincipalReport ? 'પે. સેન્ટર આચાર્યશ્રી' : 'આચાર્યશ્રી';
+      const bottomCenterSchool = leftSchoolName;
+      const bottomLeftTitle = isPrincipalReport ? 'ચાર્જ સંભાળનાર' : 'વર્ગ સંચાલન';
+
       return `
         <div class="leave-slip-box" style="border: 2px solid #000; padding: 16px 20px; background: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <div class="slip-title" style="font-size: 16px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 6px;">રજા રિપોર્ટ</div>
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 4px;">
-              <div class="slip-text-sm"><div>પ્રતિ,</div><div>માનનીય આચાર્યશ્રી,</div><div>${record.school}</div></div>
-              <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${record.school}</div><div>તારીખ: <span class="num-font">${rDisp}</span></div></div>
+              <div class="slip-text-sm"><div>પ્રતિ,</div><div>${leftSalutation},</div><div>${leftSchoolName}</div></div>
+              <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${rightSchoolName}</div><div>તારીખ: <span class="num-font">${rDisp}</span></div></div>
             </div>
           </div>
           <div class="slip-text-body" style="margin: 8px 0;">
@@ -1920,8 +2006,8 @@
           </div>
           <div class="slip-text-sm" style="font-weight: 600; border-top: 1px dotted #94a3b8; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 16px;">${statsHTML}</div>
           <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;" class="slip-text-sm">
-            <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">વર્ગ સંચાલન</div><div>${record.substituteTeacher}</div></div>
-            <div style="text-align: center; width: 38%;"><div style="font-weight: bold;">આચાર્યશ્રી</div><div style="font-size: 8pt;">${record.school}</div><div style="font-size: 8pt;">${talukaDist}</div></div>
+            <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">${bottomLeftTitle}</div><div>${record.substituteTeacher}</div></div>
+            <div style="text-align: center; width: 38%;"><div style="font-weight: bold;">${bottomCenterTitle}</div><div style="font-size: 8pt;">${bottomCenterSchool}</div><div style="font-size: 8pt;">${talukaDist}</div></div>
             <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">આપનો વિશ્વાસુ</div><div>${record.teacher}</div></div>
           </div>
         </div>
@@ -2023,6 +2109,84 @@
           else downloadBlobFile(blob, file.name);
         }, 'image/png');
       } catch (e) { if (btn) { btn.innerHTML = orig; btn.disabled = false; } }
+    }
+
+    // WhatsApp એલર્ટ + લાઈવ સાઉન્ડ નોટિફિકેશન એન્જિન
+    function playLeaveAlertSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const playTone = (freq, startTime, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.25, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        };
+        playTone(880, ctx.currentTime, 0.18);
+        playTone(1174.66, ctx.currentTime + 0.2, 0.28);
+      } catch (e) {}
+    }
+
+    function openWhatsAppAlertModal(record, schoolName, diseCode) {
+      const isPrincipalRep = (record.designation || '').includes('મુ. શિ.') || (record.salutation || '').includes('પે. સેન્ટર');
+      const targetTitle = isPrincipalRep ? 'પે. સેન્ટર આચાર્યશ્રી' : 'આચાર્યશ્રી';
+      const msg = `*🔔 નવી રજા અરજી (${schoolName})*\n` +
+                  `• *નામ:* ${record.teacher} (${record.designation || ''})\n` +
+                  `• *રજા પ્રકાર:* ${record.leaveType}\n` +
+                  `• *તારીખ:* ${record.startDateDisplay} થી ${record.endDateDisplay}\n` +
+                  `• *કુલ દિવસ:* ${record.days} દિવસ\n` +
+                  `• *કારણ:* ${record.reason || '-'}\n` +
+                  `• *વર્ગ સંચાલન / ચાર્જ:* ${record.substituteTeacher || '-'}\n` +
+                  `🔗 પોર્ટલ: ${buildSchoolLink(diseCode)}`;
+
+      document.getElementById('waModalSubText').innerText = `${targetTitle} ને તાત્કાલિક જાણ કરવા માટે નીચેના બટન પર ક્લિક કરી WhatsApp પર રજાની વિગત મોકલો:`;
+      document.getElementById('waPreviewBox').innerText = msg;
+
+      let waNumber = '';
+      if (!isPrincipalRep && currentSchoolInfo?.mobile) {
+        const digits = currentSchoolInfo.mobile.toString().replace(/\D/g, '');
+        if (digits.length === 10) waNumber = '91' + digits;
+        else if (digits.length >= 11) waNumber = digits;
+      }
+      const waBase = waNumber ? `https://wa.me/${waNumber}` : `https://wa.me/`;
+      document.getElementById('sendPrincipalWaBtn').href = `${waBase}?text=${encodeURIComponent(msg)}`;
+      document.getElementById('whatsappNotifyModal').classList.remove('hidden');
+    }
+
+    let knownRecordIds = new Set();
+    let activeListenerDise = '';
+
+    function startRealtimeLeaveListener(diseCode) {
+      if (!diseCode || typeof rtdb === 'undefined' || activeListenerDise === diseCode) return;
+      activeListenerDise = diseCode;
+      knownRecordIds = new Set(allRecords.map(r => String(r.id)));
+
+      rtdb.ref(`school_dbs/${diseCode}/records`).on('value', (snap) => {
+        const val = snap.val();
+        const list = Array.isArray(val) ? val.filter(Boolean) : (val ? Object.values(val) : []);
+        let newestRecord = null;
+        list.forEach(r => {
+          if (r && r.id && !knownRecordIds.has(String(r.id))) {
+            knownRecordIds.add(String(r.id));
+            newestRecord = r;
+          }
+        });
+        if (newestRecord) {
+          playLeaveAlertSound();
+          const banner = document.getElementById('liveLeaveAlertBanner');
+          document.getElementById('liveAlertText').innerHTML =
+            `<b>${newestRecord.teacher}</b> (${newestRecord.leaveType})<br>` +
+            `તારીખ: ${toDDMMYYYY(newestRecord.startDateIso || newestRecord.startDateDisplay)} થી ${toDDMMYYYY(newestRecord.endDateDisplay)} (${newestRecord.days} દિવસ)`;
+          banner.classList.remove('hidden');
+          setTimeout(() => banner.classList.add('hidden'), 12000);
+          loadData(false);
+        }
+      });
     }
 
     function setupAdminDashboard() {
@@ -2305,6 +2469,7 @@
       document.getElementById('editRepDesignation').value = rec.designation;
       document.getElementById('editRepSalutation').value = rec.salutation;
       document.getElementById('editRepSchool').value = rec.school;
+      document.getElementById('editRepRecipientSchool').value = rec.recipientSchool || getDefaultPayCenterSchool(currentSchoolInfo);
       document.getElementById('editRepReportDate').value = toInputISO(rec.reportDate) || rec.startDateIso;
       document.getElementById('editRepLeaveType').value = rec.leaveType;
       document.getElementById('editRepSubTeacher').value = rec.substituteTeacher;
@@ -2323,7 +2488,12 @@
       const idx = db.records.findIndex(r => r.id === id);
       if (idx !== -1) {
         const s = document.getElementById('editRepStartDate').value, en = document.getElementById('editRepEndDate').value;
-        db.records[idx] = { ...db.records[idx], teacher: document.getElementById('editRepTeacher').value, designation: document.getElementById('editRepDesignation').value, salutation: document.getElementById('editRepSalutation').value, school: document.getElementById('editRepSchool').value, reportDate: toDDMMYYYY(document.getElementById('editRepReportDate').value), leaveType: document.getElementById('editRepLeaveType').value, substituteTeacher: document.getElementById('editRepSubTeacher').value, startDateIso: s, startDateDisplay: toDDMMYYYY(s), endDateDisplay: toDDMMYYYY(en), days: parseFloat(document.getElementById('editRepDays').value) || 1, reason: document.getElementById('editRepReason').value };
+        const salVal = document.getElementById('editRepSalutation').value;
+        const ownSch = document.getElementById('editRepSchool').value.trim();
+        const recSch = (salVal.includes('પે. સેન્ટર') || salVal.includes('તાલુકા'))
+          ? (document.getElementById('editRepRecipientSchool').value.trim() || getDefaultPayCenterSchool(currentSchoolInfo))
+          : ownSch;
+        db.records[idx] = { ...db.records[idx], teacher: document.getElementById('editRepTeacher').value, designation: document.getElementById('editRepDesignation').value, salutation: salVal, school: ownSch, recipientSchool: recSch, reportDate: toDDMMYYYY(document.getElementById('editRepReportDate').value), leaveType: document.getElementById('editRepLeaveType').value, substituteTeacher: document.getElementById('editRepSubTeacher').value, startDateIso: s, startDateDisplay: toDDMMYYYY(s), endDateDisplay: toDDMMYYYY(en), days: parseFloat(document.getElementById('editRepDays').value) || 1, reason: document.getElementById('editRepReason').value };
         await saveSchoolDbRtdb(currentSchoolDise, db);
         closeModalWithHistory('editLeaveReportModal'); await loadData(false); renderManageReportsTable(); alert('✅ સુધારા સેવ થઈ ગયા!');
       }
@@ -2447,10 +2617,12 @@
       if (dise) {
         const s = masterSchoolsList.find(x => x.dise === dise); if (!s) return;
         document.getElementById('saOldDise').value = s.dise; document.getElementById('saDiseCode').value = s.dise; document.getElementById('saSchoolName').value = s.schoolName;
-        document.getElementById('saAdminEmails').value = s.adminEmails; document.getElementById('saCrc').value = s.crc||''; document.getElementById('saTaluka').value = s.taluka||'';
+        document.getElementById('saAdminEmails').value = s.adminEmails; document.getElementById('saCrc').value = s.crc||''; document.getElementById('saPayCenterSchool').value = getDefaultPayCenterSchool(s);
+        document.getElementById('saTaluka').value = s.taluka||'';
         document.getElementById('saDistrict').value = s.district||''; document.getElementById('saMobile').value = s.mobile||''; document.getElementById('saStatus').value = s.status||'Active'; document.getElementById('saExpiryIso').value = s.expiryIso||'';
       } else {
         document.getElementById('saOldDise').value = ''; document.getElementById('saDiseCode').value = ''; document.getElementById('saSchoolName').value = ''; document.getElementById('saAdminEmails').value = '';
+        document.getElementById('saPayCenterSchool').value = '';
         const nextYr = new Date(); nextYr.setFullYear(nextYr.getFullYear() + 1);
         document.getElementById('saExpiryIso').value = `${nextYr.getFullYear()}-03-31`;
       }
@@ -2460,9 +2632,11 @@
       if (e && e.preventDefault) e.preventDefault();
       const dise = document.getElementById('saDiseCode').value.trim();
       const expIso = document.getElementById('saExpiryIso').value;
+      const crcVal = document.getElementById('saCrc').value.trim();
+      const payCenterVal = document.getElementById('saPayCenterSchool').value.trim() || (crcVal ? (crcVal.includes('શાળા') ? crcVal : `${crcVal} પ્રાથમિક શાળા`) : '');
       await rtdb.ref(`master_schools/${dise}`).set({
         dise, schoolName: document.getElementById('saSchoolName').value.trim(), adminEmails: normalizeEmailString(document.getElementById('saAdminEmails').value),
-        crc: document.getElementById('saCrc').value.trim(), taluka: document.getElementById('saTaluka').value.trim(), district: document.getElementById('saDistrict').value.trim(),
+        crc: crcVal, payCenterSchool: payCenterVal, taluka: document.getElementById('saTaluka').value.trim(), district: document.getElementById('saDistrict').value.trim(),
         mobile: document.getElementById('saMobile').value.trim(), status: document.getElementById('saStatus').value, expiryIso: expIso, expiryDisplay: toDDMMYYYY(expIso)
       });
       closeModalWithHistory('superAdminSchoolModal'); await loadData(false); alert('✅ શાળા સેવ થઈ ગઈ!');
@@ -2541,9 +2715,6 @@
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
-    if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
   </script>
 </body>
 </html>
