@@ -1859,33 +1859,36 @@
     function toggleSelectAllSlips(status) { document.querySelectorAll('input[name="slipRowSelect"]').forEach(c => c.checked = status); updateSelectedSlipCount(); }
     function updateSelectedSlipCount() { document.getElementById('selectedSlipsCountBadge').innerText = `${document.querySelectorAll('input[name="slipRowSelect"]:checked').length} રિપોર્ટ`; }
 
-   function getTeacherRunningLeaveStats(targetRecord) {
-      // જે રજાની સ્લિપ પ્રિન્ટ થાય છે તેનું શૈક્ષણિક વર્ષ (૧ જૂન થી ૩૧ મે) નક્કી કરવું
-      let targetAcadYear = targetRecord.acadStartYear;
-      if (!targetAcadYear && targetRecord.startDateIso && targetRecord.startDateIso.length >= 7) {
-        const y = parseInt(targetRecord.startDateIso.substring(0, 4), 10);
-        const m = parseInt(targetRecord.startDateIso.substring(5, 7), 10);
-        targetAcadYear = (m >= 6) ? y : (y - 1);
-      }
+   function getAcademicYearFromIso(isoStr) {
+      if (!isoStr || isoStr.length < 7) return null;
+      const parts = isoStr.split('-');
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(y) || isNaN(m)) return null;
+      return (m >= 6) ? y : (y - 1);
+    }
+
+    function getTeacherRunningLeaveStats(targetRecord) {
+      const targetIso = targetRecord.startDateIso || toInputISO(targetRecord.startDateDisplay);
+      const targetAcadYear = getAcademicYearFromIso(targetIso);
 
       const teacherRecords = allRecords
         .filter(r => {
-          if (r.teacher !== targetRecord.teacher) return false;
-          if (!targetAcadYear) return true;
-          let rAcad = r.acadStartYear;
-          if (!rAcad && r.startDateIso && r.startDateIso.length >= 7) {
-            const ry = parseInt(r.startDateIso.substring(0, 4), 10);
-            const rm = parseInt(r.startDateIso.substring(5, 7), 10);
-            rAcad = (rm >= 6) ? ry : (ry - 1);
-          }
-          return rAcad === targetAcadYear;
+          if ((r.teacher || '').trim() !== (targetRecord.teacher || '').trim()) return false;
+          const rIso = r.startDateIso || toInputISO(r.startDateDisplay);
+          const rAcadYear = getAcademicYearFromIso(rIso);
+          return targetAcadYear ? (rAcadYear === targetAcadYear) : true;
         })
-        .sort((a, b) => (a.startDateIso || '').localeCompare(b.startDateIso || '') || ((a.id || 0) - (b.id || 0)));
+        .sort((a, b) => {
+          const dA = a.startDateIso || toInputISO(a.startDateDisplay) || '';
+          const dB = b.startDateIso || toInputISO(b.startDateDisplay) || '';
+          return dA.localeCompare(dB) || ((a.id || 0) - (b.id || 0));
+        });
 
       const stats = {};
       for (const r of teacherRecords) {
         if (r.leaveType) {
-          stats[r.leaveType] = (stats[r.leaveType] || 0) + (r.days || 0);
+          stats[r.leaveType] = (stats[r.leaveType] || 0) + (parseFloat(r.days) || 0);
         }
         if (r.id === targetRecord.id) break;
       }
