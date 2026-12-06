@@ -741,8 +741,8 @@
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
       <div class="p-4 sm:p-5 border-b border-orange-100 flex items-center justify-between">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-orange-950">📄 રજા રિપોર્ટ સ્લિપ પસંદ કરો</h3>
-          <p class="text-[11px] text-slate-500">લેટેસ્ટ રજા સૌથી ઉપર રહેશે (A4 પેજમાં પ્રિન્ટ/શેર કરતી વખતે પણ સૌથી ઉપર આવશે)</p>
+          <h3 class="text-base sm:text-lg font-bold text-orange-950">📄 રજા રિપોર્ટ સ્લિપ પસંદ કરો (૧૦૦% સર્ચેબલ PDF)</h3>
+          <p class="text-[11px] text-slate-500">લેટેસ્ટ રજા સૌથી ઉપર રહેશે • Save as PDF કરશો તો નામ અને તારીખથી સર્ચ થઈ શકશે</p>
         </div>
         <button onclick="closeSlipModal()" class="w-8 h-8 rounded-full text-slate-400 font-bold">✕</button>
       </div>
@@ -768,7 +768,7 @@
         <button onclick="closeSlipModal()" class="px-5 py-3 bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm rounded-2xl">રદ કરો</button>
         <div class="flex items-center gap-2 flex-1 justify-end">
           <button id="btnShareSlipsWhatsApp" onclick="shareSelectedSlipsWhatsApp()" class="py-3 px-4 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md flex items-center gap-2"><span>📱</span><span>વોટ્સએપ ફોટો શેર</span></button>
-          <button onclick="renderAndDirectPrintSlips()" class="py-3 px-4 bg-gradient-to-r from-rose-600 to-red-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md flex items-center gap-2"><span>🖨️</span><span>સીધું પ્રિન્ટ પ્રિવ્યુ જુઓ</span></button>
+          <button onclick="renderAndDirectPrintSlips()" class="py-3 px-4 bg-gradient-to-r from-rose-600 to-red-600 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md flex items-center gap-2"><span>🖨️</span><span>સર્ચેબલ PDF / પ્રિન્ટ</span></button>
         </div>
       </div>
     </div>
@@ -1567,7 +1567,6 @@
       }
       if (prof.designation) setSelectValueEnsureOption(document.getElementById('formDesignation'), prof.designation);
 
-      // જો આચાર્ય (મુ. શિ.) હોય તો આપોઆપ સંબોધન 'માનનીય પે. સેન્ટર આચાર્યશ્રી' સેટ કરવું
       if ((prof.designation || '').includes('મુ. શિ.')) {
         const defaultSal = (prof.salutation && prof.salutation !== 'માનનીય આચાર્યશ્રી')
           ? prof.salutation
@@ -1577,7 +1576,6 @@
         setSelectValueEnsureOption(document.getElementById('formSalutation'), prof.salutation);
       }
 
-      // જમણી બાજુ નામની નીચે હંમેશા મૂળ શાળા જ આવે
       document.getElementById('formSchoolName').value = (prof.school || currentSchoolInfo?.schoolName || '').trim();
       onFormSalutationOrDesigChange();
     }
@@ -1894,7 +1892,7 @@
             <td class="p-2.5 text-slate-600">${r.reason}</td>
             <td class="p-2.5 text-slate-700 whitespace-nowrap">${r.substituteTeacher}</td>
             <td class="p-2.5 text-center whitespace-nowrap">
-              <button type="button" onclick="printSingleRecordSlip(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold mr-1">🖨️ પ્રિન્ટ</button>
+              <button type="button" onclick="printSingleRecordSlip(${r.id})" class="px-2 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold mr-1">🖨️ PDF/પ્રિન્ટ</button>
               <button type="button" onclick="shareSingleRecordSlipWhatsApp(${r.id})" class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-bold">📱 શેર</button>
             </td>
           </tr>
@@ -1941,7 +1939,6 @@
     function toggleSelectAllSlips(status) { document.querySelectorAll('input[name="slipRowSelect"]').forEach(c => c.checked = status); updateSelectedSlipCount(); }
     function updateSelectedSlipCount() { document.getElementById('selectedSlipsCountBadge').innerText = `${document.querySelectorAll('input[name="slipRowSelect"]:checked').length} રિપોર્ટ`; }
 
-    // જે તે શૈક્ષણિક વર્ષ (૧ જૂન થી ૩૧ મે) નું જ રનિંગ બેલેન્સ ગણવું
     function getTeacherRunningLeaveStats(targetRecord) {
       const targetIso = targetRecord.startDateIso || toInputISO(targetRecord.startDateDisplay);
       const targetAcadYear = getAcademicYearFromIso(targetIso);
@@ -1980,7 +1977,6 @@
       const eDisp = toDDMMYYYY(record.endDateDisplay || sDisp);
       const rDisp = toDDMMYYYY(record.reportDate || sDisp);
 
-      // આચાર્ય (મુ. શિ.) અથવા પે. સેન્ટર સંબોધન માટે ડાબી બાજુ પે. સેન્ટર શાળા અને જમણી બાજુ પોતાની શાળા
       const isPrincipalReport = (record.designation || '').includes('મુ. શિ.') || (record.salutation || '').includes('પે. સેન્ટર') || (record.salutation || '').includes('તાલુકા');
       const leftSalutation = record.salutation || (isPrincipalReport ? 'માનનીય પે. સેન્ટર આચાર્યશ્રી' : 'માનનીય આચાર્યશ્રી');
       const leftSchoolName = isPrincipalReport
@@ -1992,26 +1988,120 @@
       const bottomLeftTitle = isPrincipalReport ? 'ચાર્જ સંભાળનાર' : 'વર્ગ સંચાલન';
 
       return `
-        <div class="leave-slip-box" style="border: 2px solid #000; padding: 16px 20px; background: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="leave-slip-box" style="border: 2px solid #000; padding: 14px 18px; background: #fff; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
-            <div class="slip-title" style="font-size: 16px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 6px;">રજા રિપોર્ટ</div>
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 4px;">
+            <div class="slip-title" style="font-size: 15px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 5px;">રજા રિપોર્ટ</div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 3px;">
               <div class="slip-text-sm"><div>પ્રતિ,</div><div>${leftSalutation},</div><div>${leftSchoolName}</div></div>
               <div class="slip-text-sm" style="text-align: right;"><div>નામ: <strong>${record.teacher}</strong></div><div>${record.designation}. ${rightSchoolName}</div><div>તારીખ: <span class="num-font">${rDisp}</span></div></div>
             </div>
           </div>
-          <div class="slip-text-body" style="margin: 8px 0;">
-            <div style="margin-bottom: 5px;"><strong>વિષય:</strong> <span class="num-font">${record.days}</span> દિવસની <strong>${record.leaveType}</strong> મેળવવા બાબત.</div>
-            <div style="text-align: justify; line-height: 1.55; text-indent: 36px;">સવિનય જણાવવાનું કે મારી <strong>તારીખ: <span class="num-font">${sDisp}</span> થી તારીખ: <span class="num-font">${eDisp}</span> સુધીની કુલ <span class="num-font">${record.days}</span> દિવસની ${record.leaveType}</strong> મંજૂર કરવા નમ્ર વિનંતી. મારે આ રજા ${record.reason} લેવાની છે.</div>
+          <div class="slip-text-body" style="margin: 6px 0;">
+            <div style="margin-bottom: 4px;"><strong>વિષય:</strong> <span class="num-font">${record.days}</span> દિવસની <strong>${record.leaveType}</strong> મેળવવા બાબત.</div>
+            <div style="text-align: justify; line-height: 1.5; text-indent: 34px;">સવિનય જણાવવાનું કે મારી <strong>તારીખ: <span class="num-font">${sDisp}</span> થી તારીખ: <span class="num-font">${eDisp}</span> સુધીની કુલ <span class="num-font">${record.days}</span> દિવસની ${record.leaveType}</strong> મંજૂર કરવા નમ્ર વિનંતી. મારે આ રજા ${record.reason} લેવાની છે.</div>
           </div>
-          <div class="slip-text-sm" style="font-weight: 600; border-top: 1px dotted #94a3b8; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 16px;">${statsHTML}</div>
-          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;" class="slip-text-sm">
+          <div class="slip-text-sm" style="font-weight: 600; border-top: 1px dotted #94a3b8; padding-top: 5px; display: flex; flex-wrap: wrap; gap: 16px;">${statsHTML}</div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px;" class="slip-text-sm">
             <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">${bottomLeftTitle}</div><div>${record.substituteTeacher}</div></div>
             <div style="text-align: center; width: 38%;"><div style="font-weight: bold;">${bottomCenterTitle}</div><div style="font-size: 8pt;">${bottomCenterSchool}</div><div style="font-size: 8pt;">${talukaDist}</div></div>
             <div style="text-align: center; width: 30%;"><div style="font-weight: bold;">આપનો વિશ્વાસુ</div><div>${record.teacher}</div></div>
           </div>
         </div>
       `;
+    }
+
+    // ૧૦૦% સર્ચેબલ (Searchable Text) બલ્ક PDF / પ્રિન્ટ એન્જિન
+    function openSearchableSlipsPrintWindow(pagesInnerHtml) {
+      const printWin = window.open('', '_blank', 'width=900,height=1100');
+      if (!printWin) {
+        // જો પોપઅપ બ્લોક હોય તો જૂની પદ્ધતિથી પ્રિન્ટ કરવું
+        const container = document.getElementById('slipsPrintContainer');
+        container.innerHTML = pagesInnerHtml;
+        document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 5mm 8mm !important; } }`;
+        document.body.classList.remove('printing-summary');
+        document.body.classList.add('printing-slips');
+        container.classList.remove('hidden');
+        window.print();
+        setTimeout(() => { container.classList.add('hidden'); document.body.classList.remove('printing-slips'); }, 1000);
+        return;
+      }
+
+      const fileTitle = `રજા_રિપોર્ટ_સર્ચેબલ_${getTodayDDMMYYYY().replace(/\//g, '-')}`;
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="gu">
+        <head>
+          <meta charset="UTF-8">
+          <title>${fileTitle}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+          <style>
+            @page { size: A4 portrait; margin: 6mm 8mm; }
+            * { box-sizing: border-box; }
+            body {
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              color: #000000;
+              font-family: 'Hind Vadodara', sans-serif;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .num-font, .roboto-font { font-family: 'Roboto', sans-serif !important; }
+            .a4-print-page {
+              width: 100%;
+              height: 282mm;
+              max-height: 282mm;
+              page-break-after: always;
+              break-after: page;
+              page-break-inside: avoid;
+              break-inside: avoid;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              margin: 0 auto;
+              padding: 0;
+            }
+            .a4-print-page:last-child {
+              page-break-after: auto;
+              break-after: auto;
+            }
+            .leave-slip-box {
+              width: 100%;
+              height: 89mm;
+              max-height: 89mm;
+              border: 1.5px solid #000000 !important;
+              padding: 5.5mm 7.5mm 4mm 7.5mm !important;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              background-color: #ffffff;
+              overflow: hidden;
+            }
+            .slip-placeholder {
+              width: 100%;
+              height: 89mm;
+              max-height: 89mm;
+              visibility: hidden;
+            }
+            .slip-title { font-size: 13.5pt !important; font-weight: bold !important; text-decoration: underline !important; text-align: center !important; }
+            .slip-text-sm { font-size: 9.5pt !important; line-height: 1.35 !important; }
+            .slip-text-body { font-size: 10pt !important; line-height: 1.45 !important; }
+          </style>
+        </head>
+        <body>
+          ${pagesInnerHtml}
+          <script>
+            window.onload = function() {
+              setTimeout(function() {
+                window.focus();
+                window.print();
+              }, 700);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
     function renderAndDirectPrintSlips() {
@@ -2024,20 +2114,18 @@
         .sort((a, b) => (b.startDateIso || '').localeCompare(a.startDateIso || '') || ((b.id || 0) - (a.id || 0)));
 
       const pos = document.querySelector('input[name="slipPrintPos"]:checked')?.value || 'auto';
-      const container = document.getElementById('slipsPrintContainer');
-      container.innerHTML = '';
       const placeholderHTML = `<div class="slip-placeholder"></div>`;
+      let pagesHTML = '';
 
       if (selectedRecords.length === 1 && pos !== 'auto') {
         const slipHTML = generateSingleSlipHTML(selectedRecords[0]);
-        let pageHTML = '<div class="a4-print-page">';
-        if (pos === 'top') pageHTML += slipHTML + placeholderHTML + placeholderHTML;
-        else if (pos === 'center') pageHTML += placeholderHTML + slipHTML + placeholderHTML;
-        else pageHTML += placeholderHTML + placeholderHTML + slipHTML;
-        pageHTML += '</div>';
-        container.innerHTML = pageHTML;
+        pagesHTML += '<div class="a4-print-page">';
+        if (pos === 'top') pagesHTML += slipHTML + placeholderHTML + placeholderHTML;
+        else if (pos === 'center') pagesHTML += placeholderHTML + slipHTML + placeholderHTML;
+        else pagesHTML += placeholderHTML + placeholderHTML + slipHTML;
+        pagesHTML += '</div>';
       } else if (selectedRecords.length === 2 && pos === 'bottom') {
-        container.innerHTML = `<div class="a4-print-page">${placeholderHTML}${generateSingleSlipHTML(selectedRecords[0])}${generateSingleSlipHTML(selectedRecords[1])}</div>`;
+        pagesHTML += `<div class="a4-print-page">${placeholderHTML}${generateSingleSlipHTML(selectedRecords[0])}${generateSingleSlipHTML(selectedRecords[1])}</div>`;
       } else {
         for (let i = 0; i < selectedRecords.length; i += 3) {
           let pageHTML = '<div class="a4-print-page">';
@@ -2045,17 +2133,12 @@
           pageHTML += (i + 1 < selectedRecords.length) ? generateSingleSlipHTML(selectedRecords[i + 1]) : placeholderHTML;
           pageHTML += (i + 2 < selectedRecords.length) ? generateSingleSlipHTML(selectedRecords[i + 2]) : placeholderHTML;
           pageHTML += '</div>';
-          container.innerHTML += pageHTML;
+          pagesHTML += pageHTML;
         }
       }
 
       closeSlipModal();
-      document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 5mm 8mm !important; } }`;
-      document.body.classList.remove('printing-summary');
-      document.body.classList.add('printing-slips');
-      container.classList.remove('hidden');
-      window.print();
-      setTimeout(() => { container.classList.add('hidden'); document.body.classList.remove('printing-slips'); }, 1000);
+      openSearchableSlipsPrintWindow(pagesHTML);
     }
 
     async function shareSelectedSlipsWhatsApp() {
@@ -2071,15 +2154,9 @@
     function printSingleRecordSlip(recordId) {
       const rec = allRecords.find(r => r.id === recordId);
       if (!rec) return;
-      const container = document.getElementById('slipsPrintContainer');
       const ph = `<div class="slip-placeholder"></div>`;
-      container.innerHTML = `<div class="a4-print-page">${generateSingleSlipHTML(rec)}${ph}${ph}</div>`;
-      document.getElementById('dynamicPrintEngineStyle').innerHTML = `@media print { @page { size: A4 portrait !important; margin: 5mm 8mm !important; } }`;
-      document.body.classList.remove('printing-summary');
-      document.body.classList.add('printing-slips');
-      container.classList.remove('hidden');
-      window.print();
-      setTimeout(() => { container.classList.add('hidden'); document.body.classList.remove('printing-slips'); }, 1000);
+      const pageHTML = `<div class="a4-print-page">${generateSingleSlipHTML(rec)}${ph}${ph}</div>`;
+      openSearchableSlipsPrintWindow(pageHTML);
     }
 
     async function shareSingleRecordSlipWhatsApp(recordId) {
